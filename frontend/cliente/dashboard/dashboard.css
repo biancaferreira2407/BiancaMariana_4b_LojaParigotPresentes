@@ -1026,3 +1026,45 @@ body.modal-aberto {
 .avaliacao-detalhe{color:#8a6330;font-weight:700;margin:10px 0}
 .form-avaliacao{display:grid;gap:8px;margin:16px 0;padding:15px;border:1px solid #eadfe1;border-radius:10px;background:#fffaf9}
 .form-avaliacao h3{margin:0 0 4px}.form-avaliacao label{font-weight:700;font-size:.9rem}.form-avaliacao select,.form-avaliacao textarea{width:100%;padding:10px;border:1px solid #d8c9cd;border-radius:7px;font:inherit}.form-avaliacao button{border:0;border-radius:7px;padding:11px;background:#8d5265;color:#fff;font-weight:700;cursor:pointer}.form-avaliacao button:disabled{opacity:.6;cursor:wait}.form-avaliacao p{margin:3px 0;color:#6b4c55;font-size:.9rem}
+
+/* Avaliação por estrelas clicáveis (ordem invertida no HTML para o hover preencher da esquerda) */
+.rotulo-avaliacao{font-weight:700;font-size:.9rem}
+.estrelas-avaliacao{display:inline-flex;flex-direction:row-reverse;justify-content:flex-end;gap:2px}
+.estrelas-avaliacao input{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+.estrelas-avaliacao label{font-size:2rem;line-height:1;color:#d8c9cd;cursor:pointer;transition:color .15s,transform .15s;font-weight:400}
+.estrelas-avaliacao label:hover,
+.estrelas-avaliacao label:hover ~ label,
+.estrelas-avaliacao input:checked ~ label{color:#e6a21f}
+.estrelas-avaliacao label:hover{transform:scale(1.15)}
+.estrelas-avaliacao input:focus-visible + label{outline:2px solid #8d5265;outline-offset:2px;border-radius:4px}
+.form-avaliacao .texto-nota-estrelas{margin:0 0 4px;color:#8a6330;font-weight:600}
+
+/* Botão "Avaliar" e card de avaliação */
+.area-avaliar{margin:14px 0}
+.botao-avaliar{width:100%;border:1px solid #8d5265;border-radius:8px;padding:11px;background:#fff;color:#8d5265;font-weight:700;font-size:.95rem;cursor:pointer;transition:background .15s,color .15s}
+.botao-avaliar:hover{background:#8d5265;color:#fff}
+.modal-avaliacao{position:fixed;inset:0;z-index:1300;display:grid;place-items:center;padding:20px}
+.modal-avaliacao .fundo-modal{position:absolute;inset:0;background:rgba(20,15,30,.68)}
+.card-avaliacao{position:relative;width:min(440px,100%);max-height:90vh;overflow:auto;display:grid;gap:8px;padding:26px 24px 22px;border-radius:14px;background:#fff;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.card-avaliacao h3{margin:0;font-size:1.3rem;color:#5b2c3d}
+.card-avaliacao .fechar-modal{position:absolute;top:10px;right:12px}
+.card-avaliacao-produto{margin:0 0 6px;color:#6b4c55;font-weight:600}
+.card-avaliacao .rotulo-avaliacao{margin-top:6px}
+.card-avaliacao textarea{width:100%;padding:10px;border:1px solid #d8c9cd;border-radius:7px;font:inherit;resize:vertical;box-sizing:border-box}
+.card-avaliacao .estrelas-avaliacao label{font-size:2.4rem}
+.card-avaliacao .texto-nota-estrelas{margin:0;color:#8a6330;font-weight:600}
+.acoes-card-avaliacao{display:flex;gap:10px;margin-top:8px}
+.acoes-card-avaliacao button{flex:1;border-radius:8px;padding:11px;font-weight:700;cursor:pointer;font:inherit;font-weight:700}
+.botao-cancelar-avaliacao{border:1px solid #d8c9cd;background:#fff;color:#6b4c55}
+.botao-enviar-avaliacao{border:0;background:#8d5265;color:#fff}
+.botao-enviar-avaliacao:disabled{opacity:.6;cursor:wait}
+#mensagemAvaliacao{margin:2px 0 0;min-height:1.2em;color:#a33a3a;font-size:.9rem}
+#mensagemAvaliacao.sucesso{color:#2f7d4f;font-weight:600}
+
+/* Status do pedido na área do cliente */
+.status-pedido{display:inline-block;padding:3px 11px;border-radius:999px;font-size:.82rem;font-weight:700;border:1px solid transparent}
+.status-pedido.status-pendente{background:#fff4d6;color:#8a6100;border-color:#f0d98a}
+.status-pedido.status-andamento{background:#e3f0ff;color:#1b5aa6;border-color:#b5d3f5}
+.status-pedido.status-pronto{background:#f2e6f7;color:#7a3a93;border-color:#d9b8e6}
+.status-pedido.status-entregue{background:#e0f4e6;color:#2a7a45;border-color:#acdcb9}
+.status-pedido.status-outro{background:#eee;color:#555;border-color:#ddd}

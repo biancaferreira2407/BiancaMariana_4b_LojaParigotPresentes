@@ -156,6 +156,7 @@ document.addEventListener('click', (evento) => {
 
 document.addEventListener('keydown', (evento) => {
     if (evento.key === 'Escape') {
+        if (fecharCardAvaliacao()) return;
         fecharMenuConta();
         painelContato.hidden = true;
         btnContato.setAttribute('aria-expanded', 'false');
@@ -267,7 +268,7 @@ function renderizarProdutos() {
             <span class="informacoes-card">
                 <strong>${escaparHTML(produto.nome_produto)}</strong>
                 <span class="preco-card">${formatarPreco(produto.preco_unitario_produto)}</span>
-                <span class="avaliacao-resumo" aria-label="Avaliação média">${Number(produto.qtd_avaliacoes || 0) ? `★ ${Number(produto.media_avaliacao).toLocaleString('pt-BR', {minimumFractionDigits:1, maximumFractionDigits:2})} (${Number(produto.qtd_avaliacoes)} avaliações)` : 'Ainda sem avaliações'}</span>
+                <span class="avaliacao-resumo" aria-label="Avaliação média">${Number(produto.qtd_avaliacoes || 0) ? `★ ${Number(produto.media_avaliacao).toLocaleString('pt-BR', {minimumFractionDigits:1, maximumFractionDigits:2})} ` : 'Ainda sem avaliações'}</span>
             </span>
         </button>`;
     }).join('');
@@ -291,18 +292,10 @@ function abrirDetalhes(id) {
                 <p><strong>Unidade de medida:</strong> ${escaparHTML(obterNomeUnidade(p.id_unidade_medida))}</p>
                 <p><strong>Categoria:</strong> ${escaparHTML(obterNomeCategoria(p.id_categoria))}</p>
                 <p class="preco-detalhe">${formatarPreco(p.preco_unitario_produto)}</p>
-                <p class="avaliacao-detalhe">${Number(p.qtd_avaliacoes || 0) ? `★ ${Number(p.media_avaliacao).toLocaleString('pt-BR', {minimumFractionDigits:1, maximumFractionDigits:2})} de 5 (${Number(p.qtd_avaliacoes)} avaliações)` : 'Este produto ainda não recebeu avaliações.'}</p>
-                <div class="form-avaliacao">
-                    <h3>Avalie este produto</h3>
-                    ${clienteLogado() ? `
-                        <label for="notaProduto">Sua avaliação</label>
-                        <select id="notaProduto"><option value="5">★★★★★ — Excelente</option><option value="4">★★★★☆ — Muito bom</option><option value="3">★★★☆☆ — Bom</option><option value="2">★★☆☆☆ — Regular</option><option value="1">★☆☆☆☆ — Ruim</option></select>
-                        <label for="textoComentarioProduto">Seu comentário</label>
-                        <textarea id="textoComentarioProduto" maxlength="1500" rows="3" placeholder="Conte o que achou do produto..."></textarea>
-                        <button type="button" id="enviarAvaliacao">Enviar avaliação</button>
-                        <p id="mensagemAvaliacao" role="status" aria-live="polite"></p>
-                    ` : '<p><a href="../login/login.html">Entre na sua conta</a> para avaliar este produto.</p>'}
-                </div>
+                <p class="avaliacao-detalhe">${Number(p.qtd_avaliacoes || 0) ? `★ ${Number(p.media_avaliacao).toLocaleString('pt-BR', {minimumFractionDigits:1, maximumFractionDigits:2})} de 5 ` : 'Este produto ainda não recebeu avaliações.'}</p>
+                ${clienteLogado()
+                    ? '<div class="area-avaliar"><button type="button" class="botao-avaliar" id="abrirAvaliacao">★ Avaliar este produto</button></div>'
+                    : ''}
                 <div class="controle-quantidade">
                     <span>Quantidade</span>
                     <div class="seletor-quantidade">
@@ -322,30 +315,80 @@ function abrirDetalhes(id) {
     document.getElementById('diminuirQuantidade').addEventListener('click', () => alterarQuantidade(-1));
     document.getElementById('aumentarQuantidade').addEventListener('click', () => alterarQuantidade(1));
     document.getElementById('adicionarCarrinho').addEventListener('click', adicionarAoCarrinho);
-    const enviarAvaliacao = document.getElementById('enviarAvaliacao');
-    if (enviarAvaliacao) enviarAvaliacao.addEventListener('click', enviarComentarioProduto);
+    const abrirAvaliacao = document.getElementById('abrirAvaliacao');
+    if (abrirAvaliacao) abrirAvaliacao.addEventListener('click', abrirCardAvaliacao);
+}
+
+const descricoesNota = { 1: 'Ruim', 2: 'Regular', 3: 'Bom', 4: 'Muito bom', 5: 'Excelente' };
+
+function abrirCardAvaliacao() {
+    if (!produtoSelecionado) return;
+    fecharCardAvaliacao();
+    const card = document.createElement('div');
+    card.className = 'modal-avaliacao';
+    card.id = 'cardAvaliacao';
+    card.innerHTML = `
+        <div class="fundo-modal" data-fechar-card></div>
+        <section class="card-avaliacao" role="dialog" aria-modal="true" aria-labelledby="tituloCardAvaliacao">
+            <button class="fechar-modal" type="button" aria-label="Fechar avaliação" data-fechar-card>&times;</button>
+            <h3 id="tituloCardAvaliacao">Avalie este produto</h3>
+            <p class="card-avaliacao-produto">${escaparHTML(produtoSelecionado.nome_produto)}</p>
+            <div class="estrelas-avaliacao" id="notaProduto" role="radiogroup" aria-label="Sua avaliação em estrelas">
+                ${[5,4,3,2,1].map(n => `<input type="radio" name="notaProduto" id="estrela${n}" value="${n}"><label for="estrela${n}" title="${n} ${n === 1 ? 'estrela' : 'estrelas'}" aria-label="${n} ${n === 1 ? 'estrela' : 'estrelas'}">★</label>`).join('')}
+            </div>
+            <p class="texto-nota-estrelas" id="textoNotaEstrelas">Clique nas estrelas para avaliar</p>
+            <label class="rotulo-avaliacao" for="textoComentarioProduto">Seu comentário</label>
+            <textarea id="textoComentarioProduto" maxlength="1500" rows="4" placeholder="Conte o que achou do produto..."></textarea>
+            <div class="acoes-card-avaliacao">
+                <button type="button" class="botao-cancelar-avaliacao" data-fechar-card>Cancelar</button>
+                <button type="button" class="botao-enviar-avaliacao" id="enviarAvaliacao">Enviar avaliação</button>
+            </div>
+            <p id="mensagemAvaliacao" role="status" aria-live="polite"></p>
+        </section>
+    `;
+    document.body.appendChild(card);
+    card.addEventListener('click', evento => { if (evento.target.closest('[data-fechar-card]')) fecharCardAvaliacao(); });
+    card.querySelectorAll('input[name="notaProduto"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+            document.getElementById('textoNotaEstrelas').textContent = `${radio.value} de 5 — ${descricoesNota[radio.value]}`;
+        });
+    });
+    document.getElementById('enviarAvaliacao').addEventListener('click', enviarComentarioProduto);
+}
+
+// Retorna true se havia um card aberto (usado para o Esc fechar só o card).
+function fecharCardAvaliacao() {
+    const card = document.getElementById('cardAvaliacao');
+    if (!card) return false;
+    card.remove();
+    return true;
 }
 
 async function enviarComentarioProduto() {
-    const nota = document.getElementById('notaProduto');
+    const notaMarcada = document.querySelector('input[name="notaProduto"]:checked');
     const texto = document.getElementById('textoComentarioProduto');
     const mensagem = document.getElementById('mensagemAvaliacao');
     const botao = document.getElementById('enviarAvaliacao');
+    if (!notaMarcada) { mensagem.textContent = 'Clique em uma das estrelas para dar sua nota.'; return; }
     if (!texto.value.trim()) { mensagem.textContent = 'Escreva um comentário antes de enviar.'; return; }
     botao.disabled = true;
     try {
         const resposta = await fetch(`${API}/comentario`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${sessionStorage.getItem('token')}` },
-            body: JSON.stringify({ id_produto: produtoSelecionado.id_produto, avaliacao: Number(nota.value), texto_comentario: texto.value.trim() })
+            body: JSON.stringify({ id_produto: produtoSelecionado.id_produto, avaliacao: Number(notaMarcada.value), texto_comentario: texto.value.trim() })
         });
         const dados = await resposta.json();
         if (!resposta.ok || !dados.sucesso) throw new Error(dados.mensagem || 'Não foi possível enviar sua avaliação.');
-        mensagem.textContent = 'Avaliação enviada! Ela ficará visível para a administração da loja.';
-        texto.value = '';
+        mensagem.textContent = 'Avaliação enviada! Obrigado por avaliar.';
+        mensagem.classList.add('sucesso');
+        const idAtual = produtoSelecionado.id_produto;
         await carregarProdutos();
-    } catch (erro) { mensagem.textContent = erro.message; }
-    finally { botao.disabled = false; }
+        setTimeout(() => {
+            fecharCardAvaliacao();
+            if (!modalProduto.hidden) abrirDetalhes(idAtual);
+        }, 1200);
+    } catch (erro) { mensagem.textContent = erro.message; botao.disabled = false; }
 }
 
 function estoqueDoProduto(produto) {
@@ -447,6 +490,18 @@ function verificarLogin() {
     return true;
 }
 
+// Etiqueta colorida com o status do pedido (padronizado: Não confirmado / Em andamento / Pedido pronto / Entregue).
+function etiquetaStatusPedido(status) {
+    const texto = String(status || 'Não informado').trim().replace(/^entregando$/i, 'Pedido pronto');
+    const chave = texto.toLowerCase();
+    const classe = chave === 'entregue' || chave === 'concluído' || chave === 'concluido' ? 'status-entregue'
+        : chave === 'pedido pronto' ? 'status-pronto'
+        : chave === 'em andamento' ? 'status-andamento'
+        : chave === 'não confirmado' || chave === 'nao confirmado' ? 'status-pendente'
+        : 'status-outro';
+    return `<span class="status-pedido ${classe}">${escaparHTML(texto)}</span>`;
+}
+
 async function carregarHistorico(tipo) {
     if (!verificarLogin()) return;
 
@@ -494,6 +549,8 @@ async function carregarHistorico(tipo) {
                 </h3>
 
                 <p><strong>Data:</strong> ${formatarDataBR(registro.data_pedido || registro.data_devolucao)}</p>
+
+                ${tipo === 'pedidos' ? `<p><strong>Status:</strong> ${etiquetaStatusPedido(registro.status_pedido)}</p>` : ''}
 
                 ${tipo === 'devolucoes' ? `
                     <p><strong>Pedido relacionado:</strong> #${registro.pedido_id_pedido}</p>

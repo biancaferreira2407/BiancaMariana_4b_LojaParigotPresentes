@@ -11,6 +11,7 @@ function dataHoje() {
 }
 const form = $('formDevolucao')
 const selectPedido = $('pedido')
+const buscaPedido = $('buscarPedido');
 const produtosPedido = $('produtosPedido');
 
 window.addEventListener('DOMContentLoaded', async () => { 
@@ -20,6 +21,14 @@ window.addEventListener('DOMContentLoaded', async () => {
 
 
 selectPedido.addEventListener('change', carregarProdutosPedido);
+selectPedido.addEventListener('change', () => { selectPedido.size = 1; });
+buscaPedido.addEventListener('input', renderizarOpcoesPedidos);
+buscaPedido.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault(); // Enter na pesquisa não deve enviar o formulário
+    const opcoes = [...selectPedido.options].filter(o => o.value);
+    if (opcoes.length === 1) { selectPedido.value = opcoes[0].value; selectPedido.dispatchEvent(new Event('change')); }
+});
 form.addEventListener('submit', salvarDevolucao);
 
 $('btnLimparBusca').addEventListener('click', () => { 
@@ -58,15 +67,35 @@ async function carregarPedidos() {
     try { 
         const d = await requisicao('/devolucao/pedidos-disponiveis'); 
         pedidosDisponiveis = d.pedidos || []; 
-        selectPedido.innerHTML = '<option value="">Selecione um pedido</option>' + 
-                                 pedidosDisponiveis.map(p => 
-                                    `<option value="${p.id_pedido}">Pedido #${p.id_pedido} — ${esc(p.nome_cliente || 'Sem cliente')} 
-                                    (${data(p.data_pedido)})</option>`).join(''); 
+        renderizarOpcoesPedidos();
     } catch (e) { 
         mensagem(e.message); 
     } 
 }
 
+
+// Preenche o <select> com os pedidos disponíveis que combinam com o texto pesquisado
+// (nº do pedido, nome do cliente ou data). O pedido já escolhido nunca some da lista.
+function renderizarOpcoesPedidos() {
+    if (editando) return;
+    const termo = norm(buscaPedido.value.trim().replace(/^#/, ''));
+    const atual = selectPedido.value;
+    const filtrados = pedidosDisponiveis.filter(p => !termo || String(p.id_pedido) === termo ||
+        norm([p.id_pedido, p.nome_cliente || 'Sem cliente', data(p.data_pedido), String(p.data_pedido || '').slice(0, 10)].join(' ')).includes(termo) ||
+        norm(`pedido #${p.id_pedido}`).includes(termo));
+    if (atual && !filtrados.some(p => String(p.id_pedido) === atual)) {
+        const escolhido = pedidosDisponiveis.find(p => String(p.id_pedido) === atual);
+        if (escolhido) filtrados.unshift(escolhido);
+    }
+    selectPedido.innerHTML = `<option value="">${filtrados.length ? 'Selecione um pedido' : 'Nenhum pedido encontrado'}</option>` +
+        filtrados.map(p => `<option value="${p.id_pedido}">Pedido #${p.id_pedido} — ${esc(p.nome_cliente || 'Sem cliente')} (${data(p.data_pedido)})</option>`).join('');
+    selectPedido.value = atual && filtrados.some(p => String(p.id_pedido) === atual) ? atual : '';
+    // Enquanto pesquisa, mostra a lista aberta (até 6 linhas) para já poder clicar no resultado.
+    selectPedido.size = termo ? Math.min(Math.max(filtrados.length + 1, 2), 6) : 1;
+    $('contagemPedidos').textContent = termo
+        ? `${filtrados.length} pedido(s) encontrado(s) de ${pedidosDisponiveis.length}`
+        : `${pedidosDisponiveis.length} pedido(s) disponível(is) para devolução`;
+}
 
 async function carregarProdutosPedido() {
     const id = selectPedido.value; pedidoSelecionado = null; itensPedido = []; 
@@ -217,6 +246,7 @@ async function editar(id) {
         $('btnSalvar').textContent = 'Salvar alterações'; 
         $('btnCancelarEdicao').classList.remove('oculto'); 
         
+        buscaPedido.disabled = true; buscaPedido.value = ''; $('contagemPedidos').textContent = ''; selectPedido.size = 1;
         selectPedido.disabled = true; selectPedido.innerHTML = `<option value="${d.pedido_id_pedido}">Pedido #${d.pedido_id_pedido}</option>`; 
         
         $('data_devolucao').value = String(d.data_devolucao).slice(0, 10); 
@@ -269,6 +299,7 @@ function cancelarEdicao() {
     editando = null; 
     form.reset(); 
     selectPedido.disabled = false; 
+    buscaPedido.disabled = false; 
     
     $('tituloFormulario').textContent = 'Registrar devolução'; 
     $('btnSalvar').textContent = 'Registrar devolução'; 
@@ -282,6 +313,7 @@ function cancelarEdicao() {
 function limparSelecao() { 
     pedidoSelecionado = null; 
     itensPedido = []; 
+    if (!editando) { buscaPedido.value = ''; renderizarOpcoesPedidos(); } 
     selectPedido.value = ''; 
     produtosPedido.innerHTML = ''; 
     $('infoPedido').textContent = 'Selecione um pedido para visualizar os produtos.'; 
