@@ -11,7 +11,7 @@
     --cor-secundaria: #3498db;
     --cor-secundaria-hover: #2980b9;
     --cor-fundo: #f8f9fa;
-    --cor-texto: #333333;
+    --cor-texto: #322e38;
     --cor-aviso: #e74c3c;
     --cor-borda: #ced4da;
     --cor-branco: #ffffff;
@@ -199,7 +199,7 @@ input[type="button"]:hover {
 }
 
 .btn-secondary {
-    background-color: #7f8c8d;
+    background-color: #837b91;
 }
 
 .btn-secondary:hover {
@@ -223,11 +223,11 @@ input[type="button"]:hover {
 }
 
 .btn-cancel {
-    background-color: #95a5a6;
+    background-color: #9b95a6;
 }
 
 .btn-cancel:hover {
-    background-color: #7f8c8d;
+    background-color: #837b91;
 }
 
 /* --- Listagem / Tabela --- */
@@ -291,3 +291,12 @@ footer {
         width: 100%;
     }
 }
+
+/* Endereços da pessoa */
+#blocoEnderecoNovo, #blocoEnderecosPessoa { margin-top: 14px; }
+#blocoEnderecoNovo[hidden], #blocoEnderecosPessoa[hidden], #formEnderecoGerencia[hidden], #btnNovoEnderecoPessoa[hidden] { display: none; }
+.lista-enderecos-pessoa { display: grid; gap: 8px; margin-bottom: 12px; }
+.endereco-pessoa-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 10px; border: 1px solid #d2c9e2; border-radius: 8px; background: #fcfefd; font-size: 14px; }
+.endereco-pessoa-acoes, .acoes-endereco-pessoa { display: flex; gap: 8px; margin-top: 8px; }
+.endereco-pessoa-acoes { margin-top: 0; }
+#formEnderecoGerencia { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #c6bbda; }

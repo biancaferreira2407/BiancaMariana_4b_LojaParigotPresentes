@@ -1,13 +1,13 @@
 /* Notificações da administração (sino, painel e aviso na tela) */
 :root{
-  --ntf-salmon:#F28AA1;
-  --ntf-marrom:#613c2a;
-  --ntf-ink:#714E55;
-  --ntf-ink-soft:#8B6970;
-  --ntf-line:#F1C9CC;
-  --ntf-misty:#F6D6D3;
-  --ntf-wheat:#F6DFB3;
-  --ntf-cream:#FFFBF6;
+  --ntf-salmon:#6f58a8;
+  --ntf-marrom:#3b2f5c;
+  --ntf-ink:#59506f;
+  --ntf-ink-soft:#746b89;
+  --ntf-line:#d8cbef;
+  --ntf-misty:#d9ccf6;
+  --ntf-wheat:#cbefdf;
+  --ntf-cream:#f7fefb;
 }
 
 .ntf-sino{
@@ -16,9 +16,9 @@
   padding:.55rem .95rem;border-radius:999px;border:1px solid var(--ntf-line);
   background:#fff;color:var(--ntf-marrom);cursor:pointer;
   font:600 .85rem 'Poppins','Segoe UI',sans-serif;
-  box-shadow:0 6px 18px rgba(242,138,161,.25);transition:transform .15s,box-shadow .15s;
+  box-shadow:0 6px 18px rgba(111, 88, 168, .25);transition:transform .15s,box-shadow .15s;
 }
-.ntf-sino:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(242,138,161,.3)}
+.ntf-sino:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(111, 88, 168, .3)}
 .ntf-sino .ntf-icone{font-size:1.15rem;line-height:1}
 .ntf-sino.ntf-tem-novas .ntf-icone{animation:ntf-balanca 1.2s ease-in-out infinite;transform-origin:50% 0}
 .ntf-badge{
@@ -31,9 +31,9 @@
 
 .ntf-toast{
   position:fixed;top:68px;right:16px;z-index:1600;max-width:340px;
-  padding:.9rem 1.1rem;border-radius:14px;background:var(--ntf-marrom);color:#fff7e3;
+  padding:.9rem 1.1rem;border-radius:14px;background:var(--ntf-marrom);color:#e7fbf2;
   font:500 .88rem/1.4 'Poppins','Segoe UI',sans-serif;cursor:pointer;
-  box-shadow:0 12px 28px rgba(60,35,20,.3);
+  box-shadow:0 12px 28px rgba(35, 27, 53, .3);
   opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .25s,transform .25s;
 }
 .ntf-toast.ntf-visivel{opacity:1;transform:none;pointer-events:auto}
@@ -41,7 +41,7 @@
 
 .ntf-fundo{
   display:none;position:fixed;inset:0;z-index:1700;padding:1rem;
-  background:rgba(40,25,15,.55);align-items:flex-start;justify-content:center;overflow-y:auto;
+  background:rgba(24, 19, 36, .55);align-items:flex-start;justify-content:center;overflow-y:auto;
 }
 .ntf-fundo.ntf-aberto{display:flex}
 .ntf-painel{
@@ -56,7 +56,7 @@
 .ntf-topo h2{margin:0;font-size:1.15rem;color:var(--ntf-marrom)}
 .ntf-topo-acoes{display:flex;gap:.5rem;align-items:center}
 .ntf-btn{
-  border:1px solid #EACFD1;background:#fff;color:var(--ntf-ink);cursor:pointer;
+  border:1px solid #d9d0e9;background:#fff;color:var(--ntf-ink);cursor:pointer;
   padding:.4rem .8rem;border-radius:10px;font:600 .78rem 'Poppins','Segoe UI',sans-serif;text-decoration:none;
   display:inline-block;transition:background .15s;
 }
@@ -70,7 +70,7 @@
 .ntf-item{
   border:1px solid var(--ntf-line);border-radius:14px;background:#fff;padding:1rem 1.1rem;
 }
-.ntf-item.ntf-nao-lida{border-left:6px solid var(--ntf-salmon);box-shadow:0 6px 18px rgba(242,138,161,.15)}
+.ntf-item.ntf-nao-lida{border-left:6px solid var(--ntf-salmon);box-shadow:0 6px 18px rgba(111, 88, 168, .15)}
 .ntf-item.ntf-ja-lida{opacity:.72}
 .ntf-cab{display:flex;justify-content:space-between;gap:.75rem;flex-wrap:wrap;align-items:baseline}
 .ntf-titulo{font-weight:700;color:var(--ntf-marrom);font-size:1rem}
@@ -81,13 +81,13 @@
 .ntf-bloco ul{margin:0;padding:0;list-style:none}
 .ntf-bloco li{
   display:flex;justify-content:space-between;gap:.75rem;padding:.3rem 0;
-  border-bottom:1px dashed #F1DEDF;font-size:.86rem;
+  border-bottom:1px dashed #e5dff0;font-size:.86rem;
 }
 .ntf-bloco li:last-child{border-bottom:none}
 .ntf-bloco li small{display:block;color:var(--ntf-ink-soft);font-size:.74rem}
 .ntf-bloco li .ntf-valor{font-weight:700;white-space:nowrap;color:var(--ntf-marrom)}
-.ntf-embrulho{padding:.55rem .75rem;border-radius:10px;background:#FFF7E9;border:1px solid #F0D8B9;font-size:.85rem}
-.ntf-embrulho.ntf-nenhum{background:#faf6f6;border-color:#eee;color:var(--ntf-ink-soft)}
+.ntf-embrulho{padding:.55rem .75rem;border-radius:10px;background:#ecfcf5;border:1px solid #bcedd6;font-size:.85rem}
+.ntf-embrulho.ntf-nenhum{background:#f8f6fa;border-color:#eeecf0;color:var(--ntf-ink-soft)}
 .ntf-total{
   display:flex;justify-content:space-between;margin-top:.5rem;padding:.55rem .75rem;border-radius:10px;
   background:var(--ntf-wheat);font-weight:700;color:var(--ntf-marrom);font-size:.95rem;
@@ -105,3 +105,17 @@
 }
 
 .ntf-bloco > div:not(.ntf-embrulho){font-size:.86rem}
+
+/* Sino dentro do cabeçalho do admin (igual ao botão de notificações da loja) */
+.ntf-sino.ntf-no-cabecalho{
+  position:static;top:auto;right:auto;
+  min-height:44px;padding:0 1rem;
+  background:transparent;color:#fff;border:1px solid rgba(255,255,255,.75);
+  box-shadow:none;
+}
+.ntf-sino.ntf-no-cabecalho:hover{transform:none;background:rgba(255,255,255,.18);box-shadow:none}
+.ntf-sino.ntf-no-cabecalho.ntf-tem-novas svg{animation:ntf-balanca 1.2s ease-in-out infinite;transform-origin:50% 0}
+@media(max-width:600px){
+  .ntf-sino.ntf-no-cabecalho{padding:0 .7rem}
+  .ntf-sino.ntf-no-cabecalho span:not(.ntf-badge){display:none}
+}

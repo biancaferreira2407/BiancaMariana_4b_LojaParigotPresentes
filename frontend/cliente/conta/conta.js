@@ -58,7 +58,6 @@ function preencherFormulario(pessoa) {
             ? String(pessoa.data_nascimento_pessoa).slice(0, 10)
             : '',
         email_pessoa: pessoa.email_pessoa || '',
-        endereco_pessoa: pessoa.endereco_pessoa || '',
         telefone_pessoa: pessoa.telefone_pessoa || ''
     };
 
@@ -66,7 +65,6 @@ function preencherFormulario(pessoa) {
     document.getElementById('cpf').value = dadosOriginais.cpf_pessoa;
     document.getElementById('nascimento').value = dadosOriginais.data_nascimento_pessoa;
     document.getElementById('email').value = dadosOriginais.email_pessoa;
-    document.getElementById('endereco').value = dadosOriginais.endereco_pessoa;
     document.getElementById('telefone').value = formatarTelefone(dadosOriginais.telefone_pessoa);
 }
 
@@ -131,13 +129,12 @@ function obterDadosFormulario() {
         nome_pessoa: formatarNome(document.getElementById('nome').value),
         data_nascimento_pessoa: document.getElementById('nascimento').value || null,
         email_pessoa: document.getElementById('email').value.trim(),
-        endereco_pessoa: document.getElementById('endereco').value.trim(),
         telefone_pessoa: document.getElementById('telefone').value.replace(/\D/g, '')
     };
 }
 
 function definirEdicao(ativa) {
-    ['nome', 'nascimento', 'email', 'endereco', 'telefone'].forEach(id => {
+    ['nome', 'nascimento', 'email', 'telefone'].forEach(id => {
         document.getElementById(id).disabled = !ativa;
     });
 
@@ -168,8 +165,8 @@ formConta.addEventListener('submit', evento => {
     if (!formConta.reportValidity()) return;
 
     const dados = obterDadosFormulario();
-    if (!dados.nome_pessoa || !dados.email_pessoa || !dados.endereco_pessoa) {
-        mensagemConta.textContent = 'Preencha nome, e-mail e endereço.';
+    if (!dados.nome_pessoa || !dados.email_pessoa) {
+        mensagemConta.textContent = 'Preencha nome e e-mail.';
         return;
     }
 
@@ -269,3 +266,113 @@ async function salvarAlteracoes() {
 document.addEventListener('keydown', evento => {
     if (evento.key === 'Escape' && !modalSenha.hidden) fecharModalSenha();
 });
+
+
+/* ---------------- Meus endereços ---------------- */
+const listaEnderecos = document.getElementById('listaEnderecos');
+const formEnderecoEl = document.getElementById('formEndereco');
+const mensagemEnderecos = document.getElementById('mensagemEnderecos');
+const botaoNovoEndereco = document.getElementById('botaoNovoEndereco');
+const botaoSalvarEndereco = document.getElementById('botaoSalvarEndereco');
+const formEndereco = EnderecoForm.criar(document.getElementById('campoEndereco'), { api: API });
+let enderecos = [];
+let enderecoEmEdicao = null; // id do endereço em edição (null = novo)
+
+const cabecalhoAuth = { Authorization: `Bearer ${token}` };
+const escaparHTML = valor => String(valor ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function carregarEnderecos() {
+    try {
+        const resposta = await fetch(`${API}/endereco/meus`, { headers: cabecalhoAuth });
+        const dados = await resposta.json();
+        if (!resposta.ok) throw new Error(dados.mensagem || 'Não foi possível carregar seus endereços.');
+        enderecos = dados.enderecos;
+        renderizarEnderecos();
+    } catch (erro) {
+        listaEnderecos.innerHTML = '';
+        mensagemEnderecos.textContent = erro.message;
+    }
+}
+
+function renderizarEnderecos() {
+    if (!enderecos.length) {
+        listaEnderecos.innerHTML = '<p class="sem-enderecos">Você ainda não tem endereços cadastrados. Cadastre um para poder escolher entrega.</p>';
+        return;
+    }
+    listaEnderecos.innerHTML = enderecos.map(e => `
+        <article class="cartao-endereco">
+            <div>
+                <strong>${escaparHTML(e.rua)}, ${escaparHTML(e.numero)}${e.complemento ? ` - ${escaparHTML(e.complemento)}` : ''}</strong>
+                <span>${escaparHTML(e.bairro)} · ${escaparHTML(e.cidade)}/${escaparHTML(e.estado)}</span>
+                <small>CEP ${escaparHTML(String(e.cep).replace(/^(\d{5})(\d{3})$/, '$1-$2'))}</small>
+            </div>
+            <div class="acoes-endereco">
+                <button type="button" class="botao-secundario" data-editar="${e.id_endereco}">Editar</button>
+                <button type="button" class="botao-secundario botao-excluir" data-excluir="${e.id_endereco}">Excluir</button>
+            </div>
+        </article>`).join('');
+}
+
+function abrirFormEndereco(endereco) {
+    enderecoEmEdicao = endereco ? endereco.id_endereco : null;
+    document.getElementById('tituloFormEndereco').textContent = endereco ? 'Editar endereço' : 'Novo endereço';
+    if (endereco) formEndereco.preencher(endereco); else formEndereco.limpar();
+    formEnderecoEl.hidden = false;
+    botaoNovoEndereco.hidden = true;
+    mensagemEnderecos.textContent = '';
+    formEndereco.focar();
+}
+
+function fecharFormEndereco() {
+    formEnderecoEl.hidden = true;
+    botaoNovoEndereco.hidden = false;
+    enderecoEmEdicao = null;
+    formEndereco.limpar();
+}
+
+botaoNovoEndereco.addEventListener('click', () => abrirFormEndereco(null));
+document.getElementById('botaoCancelarEndereco').addEventListener('click', fecharFormEndereco);
+
+formEnderecoEl.addEventListener('submit', async evento => {
+    evento.preventDefault();
+    const dados = formEndereco.obterDados();
+    if (!dados) return;
+    botaoSalvarEndereco.disabled = true;
+    try {
+        const url = enderecoEmEdicao ? `${API}/endereco/meus/${enderecoEmEdicao}` : `${API}/endereco/meus`;
+        const resposta = await fetch(url, {
+            method: enderecoEmEdicao ? 'PUT' : 'POST',
+            headers: { 'Content-Type': 'application/json', ...cabecalhoAuth },
+            body: JSON.stringify(dados)
+        });
+        const resultado = await resposta.json();
+        if (!resposta.ok) throw new Error(resultado.mensagem || 'Não foi possível salvar o endereço.');
+        fecharFormEndereco();
+        await carregarEnderecos();
+        mensagemEnderecos.textContent = resultado.mensagem || 'Endereço salvo.';
+    } catch (erro) {
+        mensagemEnderecos.textContent = erro.message;
+    } finally {
+        botaoSalvarEndereco.disabled = false;
+    }
+});
+
+listaEnderecos.addEventListener('click', async evento => {
+    const editar = evento.target.closest('[data-editar]');
+    const excluir = evento.target.closest('[data-excluir]');
+    if (editar) {
+        const e = enderecos.find(x => String(x.id_endereco) === editar.dataset.editar);
+        if (e) abrirFormEndereco(e);
+    } else if (excluir) {
+        if (!confirm('Excluir este endereço?')) return;
+        try {
+            const resposta = await fetch(`${API}/endereco/meus/${excluir.dataset.excluir}`, { method: 'DELETE', headers: cabecalhoAuth });
+            const resultado = await resposta.json();
+            if (!resposta.ok) throw new Error(resultado.mensagem || 'Não foi possível excluir o endereço.');
+            await carregarEnderecos();
+            mensagemEnderecos.textContent = resultado.mensagem || 'Endereço excluído.';
+        } catch (erro) { mensagemEnderecos.textContent = erro.message; }
+    }
+});
+
+if (token && perfil === 'cliente') carregarEnderecos();

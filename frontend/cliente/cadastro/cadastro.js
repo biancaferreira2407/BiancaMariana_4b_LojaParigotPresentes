@@ -3,39 +3,17 @@ const mensagemCadastro = document.getElementById('mensagemCadastro');
 const botaoCadastrar = document.getElementById('botaoCadastrar');
 const campoCpf = document.getElementById('cpf_pessoa');
 const campoDataNascimento = document.getElementById('data_nascimento_pessoa');
-const campoCep = document.getElementById('cep_pessoa');
-const campoNumeroCasa = document.getElementById('numero_casa');
-const campoEndereco = document.getElementById('endereco_pessoa');
-const mensagemCep = document.getElementById('mensagemCep');
-let enderecoViaCep = null;
+const formEndereco = EnderecoForm.criar(document.getElementById('enderecoCadastro'), { api: 'http://localhost:3001' });
 
-campoCep.addEventListener('input', () => {
-    const digitos = campoCep.value.replace(/\D/g, '').slice(0, 8);
-    campoCep.value = digitos.length > 5 ? `${digitos.slice(0, 5)}-${digitos.slice(5)}` : digitos;
-    enderecoViaCep = null; campoEndereco.value = '';
-    if (digitos.length === 8) consultarCep(digitos);
-});
-
-// Só aceita CEPs de Campo Mourão - PR (código IBGE 4104303).
-function cepDeCampoMourao(dados) {
-    if (dados.ibge) return String(dados.ibge) === '4104303';
-    const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
-    return semAcento(dados.localidade) === 'campo mourao' && String(dados.uf || '').toUpperCase() === 'PR';
-}
-
-async function consultarCep(cep) {
-    mensagemCep.textContent = 'Consultando CEP...';
+// Lê a resposta do servidor. Se vier algo que não é JSON (erro 500 do Express, página de erro),
+// mostra uma mensagem útil em vez de dizer que o servidor está desligado.
+async function lerResposta(resposta) {
     try {
-        const resposta = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
-        const dados = await resposta.json();
-        if (!resposta.ok || dados.erro) throw new Error('CEP não encontrado.');
-        if (!cepDeCampoMourao(dados)) throw new Error('Só atendemos Campo Mourão - PR. Informe um CEP da cidade.');
-        enderecoViaCep = dados;
-        campoEndereco.value = [dados.logradouro, dados.bairro, dados.localidade, dados.uf].filter(Boolean).join(', ');
-        mensagemCep.textContent = 'Endereço encontrado. Informe apenas o número da residência.';
-    } catch (erro) { enderecoViaCep = null; campoEndereco.value = ''; mensagemCep.textContent = erro.message || 'Não foi possível consultar o CEP.'; }
+        return await resposta.json();
+    } catch (erro) {
+        return { sucesso: false, mensagem: `O servidor respondeu com um erro inesperado (HTTP ${resposta.status}). Veja o terminal do backend para o motivo.` };
+    }
 }
-
 
 // Mesma regra do backend: só letras (com acentos) e espaços; cada palavra começa com letra maiúscula.
 function formatarNome(valor) {
@@ -180,17 +158,14 @@ formCadastro.addEventListener('submit', async evento => {
         return;
     }
 
-    if (!/^\d{8}$/.test(campoCep.value.replace(/\D/g, '')) || !enderecoViaCep || !campoNumeroCasa.value.trim()) {
-        mensagemCadastro.textContent = 'Informe um CEP válido e o número da residência.'; campoCep.focus(); return;
-    }
+    const endereco = formEndereco.obterDados();
+    if (!endereco) { mensagemCadastro.textContent = 'Preencha o endereço: CEP, número, rua, bairro, cidade e estado.'; return; }
 
     const dadosCadastro = {
         cpf_pessoa: cpf,
         nome_pessoa: nome,
         data_nascimento_pessoa: campoDataNascimento.value,
-        cep_pessoa: campoCep.value.replace(/\D/g, ''),
-        numero_casa: campoNumeroCasa.value.trim(),
-        endereco_pessoa: `${enderecoViaCep.logradouro || 'Logradouro não informado'}, ${campoNumeroCasa.value.trim()} - ${enderecoViaCep.bairro || ''}, ${enderecoViaCep.localidade}/${enderecoViaCep.uf}`,
+        endereco,
         telefone_pessoa: document.getElementById('telefone_pessoa').value.replace(/\D/g, ''),
         email_pessoa: document.getElementById('email_pessoa').value.trim(),
         senha_pessoa: senha
@@ -208,15 +183,13 @@ formCadastro.addEventListener('submit', async evento => {
             body: JSON.stringify(dadosCadastro)
         });
 
-        const resultado = await resposta.json();
+        const resultado = await lerResposta(resposta);
         if (!resposta.ok) {
             throw new Error(resultado.mensagem || resultado.error || 'Não foi possível realizar o cadastro.');
         }
 
-        // Conta criada: vai direto para o login (que avisa que deu certo e já traz o e-mail preenchido).
-        sessionStorage.setItem('contaCriada', dadosCadastro.email_pessoa);
-        redirecionando = true;
-        window.location.href = '../login/login.html';
+        // A conta só é criada depois que o cliente confirma o e-mail com o código recebido.
+        mostrarConfirmacao(resultado.email || dadosCadastro.email_pessoa, resultado.minutos_validade);
         return;
     } catch (erro) {
         console.error('Erro ao cadastrar pessoa:', erro);
@@ -228,5 +201,100 @@ formCadastro.addEventListener('submit', async evento => {
             botaoCadastrar.disabled = false;
             botaoCadastrar.textContent = 'Criar conta';
         }
+    }
+});
+
+
+/* ---------- Confirmação do e-mail ---------- */
+
+const formConfirmacao = document.getElementById('formConfirmacao');
+const campoCodigo = document.getElementById('codigoConfirmacao');
+const mensagemConfirmacao = document.getElementById('mensagemConfirmacao');
+const botaoConfirmarCodigo = document.getElementById('botaoConfirmarCodigo');
+const botaoReenviar = document.getElementById('botaoReenviar');
+let emailEmConfirmacao = '';
+let temporizadorReenvio = null;
+
+function mostrarMensagemConfirmacao(texto, sucesso) {
+    mensagemConfirmacao.textContent = texto || '';
+    mensagemConfirmacao.classList.toggle('sucesso', Boolean(sucesso));
+}
+
+function iniciarEsperaReenvio(segundos) {
+    clearInterval(temporizadorReenvio);
+    let restante = segundos;
+    const atualizar = () => {
+        botaoReenviar.disabled = restante > 0;
+        botaoReenviar.textContent = restante > 0 ? `Reenviar código (${restante}s)` : 'Reenviar código';
+    };
+    atualizar();
+    temporizadorReenvio = setInterval(() => {
+        restante -= 1;
+        atualizar();
+        if (restante <= 0) clearInterval(temporizadorReenvio);
+    }, 1000);
+}
+
+function mostrarConfirmacao(email, minutos) {
+    emailEmConfirmacao = email;
+    document.getElementById('emailConfirmacao').textContent = email;
+    document.getElementById('titulo-cadastro').textContent = 'Confirme o seu e-mail';
+    document.querySelector('.descricao').textContent = `O código vale por ${minutos || 15} minutos. Olhe também a caixa de spam.`;
+    formCadastro.hidden = true;
+    formConfirmacao.hidden = false;
+    campoCodigo.value = '';
+    mostrarMensagemConfirmacao('');
+    iniciarEsperaReenvio(60);
+    campoCodigo.focus();
+}
+
+campoCodigo.addEventListener('input', () => { campoCodigo.value = campoCodigo.value.replace(/\D/g, '').slice(0, 6); });
+
+document.getElementById('botaoCorrigir').addEventListener('click', () => {
+    clearInterval(temporizadorReenvio);
+    formConfirmacao.hidden = true;
+    formCadastro.hidden = false;
+    document.getElementById('titulo-cadastro').textContent = 'Crie sua conta';
+    document.querySelector('.descricao').textContent = 'Preencha seus dados para começar a comprar.';
+    mensagemCadastro.textContent = '';
+});
+
+botaoReenviar.addEventListener('click', async () => {
+    botaoReenviar.disabled = true;
+    mostrarMensagemConfirmacao('Enviando novo código...');
+    try {
+        const resposta = await fetch('http://localhost:3001/cadastro/reenviar-codigo', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email_pessoa: emailEmConfirmacao })
+        });
+        const resultado = await lerResposta(resposta);
+        if (!resposta.ok) throw new Error(resultado.mensagem || 'Não foi possível reenviar o código.');
+        mostrarMensagemConfirmacao(resultado.mensagem, true);
+        iniciarEsperaReenvio(60);
+    } catch (erro) {
+        mostrarMensagemConfirmacao(erro.message === 'Failed to fetch' ? 'Não foi possível conectar ao servidor.' : erro.message);
+        iniciarEsperaReenvio(10);
+    }
+});
+
+formConfirmacao.addEventListener('submit', async evento => {
+    evento.preventDefault();
+    if (campoCodigo.value.length !== 6) { mostrarMensagemConfirmacao('Digite o código de 6 dígitos.'); return; }
+    botaoConfirmarCodigo.disabled = true;
+    botaoConfirmarCodigo.textContent = 'Confirmando...';
+    try {
+        const resposta = await fetch('http://localhost:3001/cadastro/confirmar', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email_pessoa: emailEmConfirmacao, codigo: campoCodigo.value })
+        });
+        const resultado = await lerResposta(resposta);
+        if (!resposta.ok) throw new Error(resultado.mensagem || 'Não foi possível confirmar o cadastro.');
+        // Conta criada: vai para o login (que avisa que deu certo e já traz o e-mail preenchido).
+        sessionStorage.setItem('contaCriada', emailEmConfirmacao);
+        window.location.href = '../login/login.html';
+    } catch (erro) {
+        mostrarMensagemConfirmacao(erro.message === 'Failed to fetch' ? 'Não foi possível conectar ao servidor.' : erro.message);
+        botaoConfirmarCodigo.disabled = false;
+        botaoConfirmarCodigo.textContent = 'Confirmar e-mail';
     }
 });

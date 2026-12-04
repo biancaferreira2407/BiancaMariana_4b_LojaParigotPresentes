@@ -22,8 +22,12 @@ function inicializar(){
  el('dadosPagamento').innerHTML=(pagamento.pagamentos||[]).map(p=>`<div class="pagamento"><span>${seguro(nomeMetodo(p.metodo))}${p.parcelas?` · ${p.parcelas}x`:''}<small class="muted">Principal ${moeda(p.valor_principal??p.valor)} · Juros ${moeda(p.valor_juros)}</small></span><strong>${moeda(p.valor_total)}</strong></div>`).join('');
  el('subtotal').textContent=moeda(pagamento.subtotalProdutos);el('taxaEntrega').textContent=moeda(pagamento.taxaEntrega);el('taxaEmbrulho').textContent=moeda(pagamento.taxaEmbrulho);el('juros').textContent=moeda(pagamento.jurosCredito);el('total').textContent=moeda(pagamento.totalComJuros);
 }
+function blocoCodigoVerificacao(){
+ if(!pedidoCriado?.codigo_verificacao)return '';
+ const tipoTexto=pedidoCriado.recebimento==='entrega'?'ao entregador no momento da entrega':'no balcão ao retirar seu produto';
+ return `<section class="bloco-pagamento" style="border:2px dashed #6f58a8;background:#f9f7fd;"><h2>Código de verificação: <span style="font-size:1.5em;letter-spacing:3px;color:#6f58a8;">${seguro(pedidoCriado.codigo_verificacao)}</span></h2><p>Guarde este código! Ele deverá ser informado <strong>${tipoTexto}</strong> para confirmar o recebimento do pedido <strong>#${pedidoCriado.id_pedido}</strong>.</p></section>`;
+}
 function payloadPixDoPedido(p){
- // O valor do PIX vem do servidor (já validado); o identificador é o número do pedido.
  const valor=Number(p.valor_total??p.valor??0);
  return PixParigot.gerarPayloadPix({valor,txid:`PEDIDO${pedidoCriado.id_pedido}`});
 }
@@ -52,7 +56,6 @@ async function finalizarEtapas(){
  if(concluir){concluir.disabled=true;concluir.textContent='Avisando a loja...'}
  mensagem.classList.remove('sucesso');mensagem.textContent='';
  try{
-  // Avisa a administração para conferir o pagamento (pedido e pagamento seguem "Não confirmado").
   const resposta=await fetch(`${API_PEDIDO}/${pedidoCriado.id_pedido}/avisar-pagamento`,{method:'POST',headers:{Authorization:`Bearer ${token}`}});
   const dados=await resposta.json().catch(()=>({}));
   if(!resposta.ok)throw new Error(dados.mensagem||'Não foi possível avisar a loja.');
@@ -61,7 +64,7 @@ async function finalizarEtapas(){
   if(concluir){concluir.disabled=false;concluir.textContent='Concluir pedido'}
   return;
  }
- area.innerHTML=`<section class="bloco-pagamento sucesso-pagamento"><h2>Etapas concluídas!</h2><p>Pedido <strong>#${pedidoCriado.id_pedido}</strong> registrado. A loja foi avisada e vai conferir o seu pagamento. Enquanto isso, o pedido e o pagamento ficam como <strong>"Não confirmado"</strong>.</p><a class="botao-continuar link-loja" href="../dashboard/dashboard.html">Voltar à loja</a></section>`;
+ area.innerHTML=`${blocoCodigoVerificacao()}<section class="bloco-pagamento sucesso-pagamento"><h2>Etapas concluídas!</h2><p>Pedido <strong>#${pedidoCriado.id_pedido}</strong> registrado. A loja foi avisada e vai conferir o seu pagamento. Enquanto isso, o pedido e o pagamento ficam como <strong>"Não confirmado"</strong>.</p><a class="botao-continuar link-loja" href="../dashboard/dashboard.html" aria-label="Voltar à loja" title="Voltar à loja" data-voltar><svg class="seta-voltar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></a></section>`;
  botao.hidden=true;
 }
 function adicionarBotaoConcluir(){
@@ -78,7 +81,7 @@ function renderizarEtapas(){
  const pagPix=pagamentos.find(p=>p.metodo==='pix');
  const cartoes=pagamentos.filter(p=>['credito','debito'].includes(p.metodo));
  const outros=pagamentos.filter(p=>p.metodo==='dinheiro');
- let html='';
+ let html=blocoCodigoVerificacao();
  if(pagPix) html+=mostrarPix(pagPix);
  cartoes.forEach((p,i)=>html+=mostrarCartao(p,i));
  if(outros.length){
@@ -113,7 +116,6 @@ function renderizarEtapas(){
      const [mes,ano]=(validade.value||'').split('/').map(Number);
      if(!form.elements.nome.value.trim()||n.length<13||n.length>16||!mes||mes>12||!ano||cvv.value.length<3){mensagem.textContent='Confira os dados fictícios do cartão.';return}
      mensagem.textContent='';
-     // Os dados do cartão não são enviados nem armazenados.
      form.innerHTML='<p class="sucesso-pagamento"><strong>Simulação aprovada!</strong><br>Os dados do cartão foram descartados e não foram armazenados.</p>';
      pendentes-=1;
      if(pendentes===0)adicionarBotaoConcluir();

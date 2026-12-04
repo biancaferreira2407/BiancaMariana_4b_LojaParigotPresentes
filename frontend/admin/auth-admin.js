@@ -19,6 +19,7 @@
     const urlMenu = new URL('menu/menu.html', document.currentScript.src).href;
 
     function irParaLogin() {
+        if (window.Sessao) window.Sessao.encerrar(); // apaga o cookie de sessão no servidor
         sessionStorage.removeItem('token');
         sessionStorage.removeItem('perfil');
         sessionStorage.removeItem('cliente');
@@ -29,12 +30,14 @@
     // Pasta da tela -> módulo do cargo (tabelas_card_menu.nome_tabela) exigido para abri-la.
     const MODULO_POR_PASTA = {
         '/admin/produto/': 'produtos',
+        '/admin/estoque/': 'estoque',
         '/admin/pedido/': 'pedidos',
         '/admin/devolucao/': 'devolucoes',
         '/admin/cargo/': 'cargos',
         '/admin/unidade_medida/': 'unidade_medida',
         '/admin/pessoa/': 'pessoas',
         '/admin/categoria/': 'categorias',
+        '/admin/promocao/': 'promocoes',
         '/admin/forma_pagamento/': 'formas_pagamento',
         '/admin/relatorios/': 'pedidos'
     };

@@ -8,12 +8,12 @@
 
 body {
     min-height: 100vh;
-    background: #FFFBF6;
+    background: #f7fefb;
     display: flex;
     justify-content: center;
     align-items: center;
     padding: 20px;
-    color: #4D3328;
+    color: #342a4b;
 }
 
 .container {
@@ -25,25 +25,25 @@ body {
     background: #fff;
     padding: 35px;
     border-radius: 18px;
-    box-shadow: 0 5px 25px rgba(77, 51, 40, 0.10);
+    box-shadow: 0 5px 25px rgba(52, 42, 75, 0.10);
 }
 
 .voltar {
     display: inline-block;
-    color: #734C37;
+    color: #4a3a70;
     text-decoration: none;
     font-size: 13px;
     margin-bottom: 25px;
 }
 
 .voltar:hover {
-    color: #CC6060;
+    color: #6f58a8;
 }
 
 .icone {
     width: 65px;
     height: 65px;
-    background: #FCEADB;
+    background: #e8def9;
     border-radius: 50%;
     display: flex;
     justify-content: center;
@@ -55,13 +55,13 @@ body {
 h1 {
     text-align: center;
     font-size: 23px;
-    color: #4D3328;
+    color: #342a4b;
     margin-bottom: 10px;
 }
 
 .descricao {
     text-align: center;
-    color: #8A7163;
+    color: #6f6588;
     font-size: 13px;
     line-height: 1.6;
     margin-bottom: 28px;
@@ -76,22 +76,22 @@ h1 {
 .etapa label {
     font-size: 13px;
     font-weight: 600;
-    color: #4D3328;
+    color: #342a4b;
 }
 
 .etapa input {
     width: 100%;
     padding: 13px;
-    border: 1px solid #F0D5C9;
+    border: 1px solid #d8cbee;
     border-radius: 8px;
     outline: none;
     font-size: 13px;
-    color: #4D3328;
-    background: #FFFBF6;
+    color: #342a4b;
+    background: #f7fefb;
 }
 
 .etapa input:focus {
-    border-color: #CC6060;
+    border-color: #6f58a8;
 }
 
 .etapa button {
@@ -99,7 +99,7 @@ h1 {
     padding: 13px;
     border: none;
     border-radius: 8px;
-    background: #CC6060;
+    background: #6f58a8;
     color: white;
     font-size: 14px;
     font-weight: 600;
@@ -109,18 +109,18 @@ h1 {
 }
 
 .etapa button:hover {
-    background: #B94F58;
+    background: #574389;
 }
 
 .etapa .botao-secundario {
     background: transparent;
-    color: #734C37;
-    border: 1px solid #F0D5C9;
+    color: #4a3a70;
+    border: 1px solid #d8cbee;
     margin-top: 0;
 }
 
 .etapa .botao-secundario:hover {
-    background: #FCEADB;
+    background: #e8def9;
 }
 
 .escondido {
@@ -144,14 +144,14 @@ h1 {
 
 .mensagem.erro {
     display: block;
-    background: #FCE8E6;
+    background: #eee7fb;
     color: #A33D35;
 }
 
 .rodape {
     text-align: center;
     margin-top: 28px;
-    color: #A37858;
+    color: #705c9f;
     font-size: 13px;
     font-weight: 600;
 }

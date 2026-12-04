@@ -1,21 +1,29 @@
 const jwt = require('jsonwebtoken');
 const { query } = require('../database');
+const { lerToken, origemConfiavel } = require('../cookies/sessao');
 
 // Valida o token criado pelo login e identifica o usuário autenticado.
 exports.autenticar = (req, res, next) => {
-    const cabecalho = req.headers.authorization;
+    // O token vem no cabeçalho Authorization (telas atuais) ou no cookie httpOnly "sessao".
+    const sessao = lerToken(req);
 
-    if (!cabecalho || !cabecalho.startsWith('Bearer ')) {
+    if (!sessao) {
         return res.status(401).json({
             sucesso: false,
             mensagem: 'Faça login para continuar.'
         });
     }
 
-    const token = cabecalho.split(' ')[1];
+    // Quem usa só o cookie precisa vir do próprio site (proteção contra CSRF).
+    if (sessao.origem === 'cookie' && !origemConfiavel(req)) {
+        return res.status(403).json({
+            sucesso: false,
+            mensagem: 'Origem da requisição não permitida.'
+        });
+    }
 
     try {
-        req.usuario = jwt.verify(token, process.env.JWT_SECRET);
+        req.usuario = jwt.verify(sessao.token, process.env.JWT_SECRET);
         next();
     } catch (erro) {
         return res.status(401).json({

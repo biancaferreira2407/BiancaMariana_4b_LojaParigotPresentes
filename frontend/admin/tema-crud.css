@@ -1,28 +1,28 @@
 @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
 
 :root {
-    --fawn: #E7AE75;
-    --wheat: #F6DFB3;
-    --misty: #F6D6D3;
-    --salmon: #F28AA1;
-    --bole: #83513E;
-    --cream: #FFF9F7;
+    --fawn: #8ed3bb;
+    --wheat: #cbefdf;
+    --misty: #d9ccf6;
+    --salmon: #6f58a8;
+    --bole: #54427f;
+    --cream: #faf8fe;
     --white: #FFFFFF;
-    --text: #83513E;
-    --line: #EACFD1;
-    --danger: #D96F89;
-    --success: #C79A62;
-    --shadow: 0 10px 28px rgba(131, 81, 62, .10);
+    --text: #54427f;
+    --line: #d9d0e9;
+    --danger: #9a7eca;
+    --success: #68c1a3;
+    --shadow: 0 10px 28px rgba(84, 66, 127, .10);
     --cor-primaria: var(--salmon);
     --cor-secundaria: var(--fawn);
-    --cor-secundaria-hover: #D96F89;
+    --cor-secundaria-hover: #9a7eca;
     --cor-fundo: var(--wheat);
     --cor-texto: var(--text);
     --cor-aviso: var(--salmon);
     --cor-borda: var(--line);
     --cor-branco: var(--white);
     --cor-sucesso: var(--success);
-    --cor-sucesso-hover: #B8844F
+    --cor-sucesso-hover: #745cab
 }
 
 * {
@@ -41,7 +41,7 @@ body {
     flex-direction: column;
     font-family: 'Poppins', 'Segoe UI', sans-serif;
     color: var(--text);
-    background: linear-gradient(180deg, var(--cream) 0%, #FFF7F4 55%, var(--misty) 100%)
+    background: linear-gradient(180deg, var(--cream) 0%, #f9f6fd 55%, var(--misty) 100%)
 }
 
 header {
@@ -50,7 +50,7 @@ header {
     color: var(--white);
     padding: 2rem 1.25rem;
     text-align: center;
-    box-shadow: 0 8px 24px rgba(131, 81, 62, .12);
+    box-shadow: 0 8px 24px rgba(84, 66, 127, .12);
     overflow: hidden
 }
 
@@ -84,7 +84,7 @@ main.container-master {
 .lista-unidades,
 .lista-filmes {
     background: rgba(255, 255, 255, .94);
-    border: 1px solid rgba(246, 214, 211, .95);
+    border: 1px solid rgba(217, 204, 246, .95);
     border-radius: 20px;
     box-shadow: var(--shadow)
 }
@@ -183,7 +183,7 @@ select,
 textarea {
     width: 100%;
     padding: .72rem .85rem;
-    background: #FFFDFC;
+    background: #fdfcff;
     color: var(--text);
     border: 1.5px solid var(--line);
     border-radius: 12px;
@@ -196,12 +196,12 @@ select:focus,
 textarea:focus {
     outline: none;
     border-color: var(--salmon);
-    box-shadow: 0 0 0 3px rgba(242, 138, 161, .15);
+    box-shadow: 0 0 0 3px rgba(111, 88, 168, .15);
     background: var(--white)
 }
 
 input:disabled {
-    background: #F6ECE8;
+    background: #ede9f5;
     cursor: not-allowed
 }
 
@@ -227,7 +227,7 @@ input[type="button"] {
     cursor: pointer;
     background: var(--salmon);
     color: var(--white);
-    box-shadow: 0 5px 12px rgba(242, 138, 161, .14);
+    box-shadow: 0 5px 12px rgba(111, 88, 168, .14);
     transition: .18s ease;
     margin-top: 10px;
 }
@@ -250,7 +250,7 @@ input[type="button"]:hover {
 .btn-cancel {
     background: var(--misty) !important;
     color: var(--bole) !important;
-    border: 1px solid #ecabb2 !important
+    border: 1px solid #c4aee9 !important
 }
 
 .btn-danger,
@@ -285,7 +285,7 @@ fieldset#formFields {
     border: 1px solid var(--line);
     border-radius: 16px;
     padding: 1.5rem;
-    background: #FFFDFC
+    background: #fdfcff
 }
 
 fieldset#formFields legend {
@@ -296,7 +296,7 @@ fieldset#formFields legend {
 
 .funcionario,
 .cliente {
-    background: linear-gradient(135deg, #FFF8F6, #FFFDF9);
+    background: linear-gradient(135deg, #faf7fe, #fafefc);
     border: 1px solid var(--line);
     border-radius: 16px
 }
@@ -326,7 +326,7 @@ fieldset#formFields legend {
 #outputSaida {
     font-family: 'Poppins', sans-serif;
     color: var(--text);
-    background: #FFFDFC;
+    background: #fdfcff;
     border: 1px solid var(--line);
     border-radius: 14px;
     padding: 1rem;
@@ -368,16 +368,16 @@ th {
 
 td {
     border: 0;
-    border-top: 1px solid #F2E2DF;
+    border-top: 1px solid #e6e0f1;
     padding: .82rem
 }
 
 tbody tr:nth-child(even) {
-    background: #FFF9F7
+    background: #faf8fe
 }
 
 tbody tr:hover {
-    background: #FFF0F2
+    background: #f6f2fd
 }
 
 .message-container {
@@ -393,7 +393,7 @@ tbody tr:hover {
     border-radius: 12px;
     background: var(--bole);
     color: var(--white);
-    box-shadow: 0 8px 20px rgba(131, 81, 62, .15)
+    box-shadow: 0 8px 20px rgba(84, 66, 127, .15)
 }
 
 .message.success,
@@ -418,7 +418,7 @@ tbody tr:hover {
     background: var(--white);
     border: 1px solid var(--line);
     border-radius: 18px;
-    box-shadow: 0 12px 30px rgba(131, 81, 62, .18)
+    box-shadow: 0 12px 30px rgba(84, 66, 127, .18)
 }
 
 .modal-header {
@@ -445,7 +445,7 @@ tbody tr:hover {
 }
 
 .resumo-pagamento {
-    background: #FFF9F7;
+    background: #faf8fe;
     border-color: var(--line)
 }
 
@@ -502,7 +502,7 @@ footer {
 }
 
 .adicionar-produto {
-    background-color: #F6DFB3 !important;
+    background-color: #cbefdf !important;
     border-radius: 12px;
 }
 
@@ -517,7 +517,7 @@ footer {
     padding: .65rem 1rem;
     border: 1px solid rgba(255, 255, 255, .65);
     border-radius: 11px;
-    background: rgba(131, 81, 62, .22);
+    background: rgba(84, 66, 127, .22);
     color: #FFFFFF !important;
     font-weight: 600;
     font-size: .9rem;
@@ -549,10 +549,15 @@ footer {
 
 
 /* Permissões de acesso configuradas no cadastro de cargos */
-.permissoes-cargo { margin-top: 22px; padding: 16px; border: 1px solid #d9c5b8; border-radius: 10px; background: #fffaf6; }
+.permissoes-cargo { margin-top: 22px; padding: 16px; border: 1px solid #c5bad7; border-radius: 10px; background: #faf7fe; }
 .permissoes-cargo h3 { margin: 0 0 6px; }
 .permissoes-cargo p { margin: 0 0 12px; font-size: .92rem; }
 #listaPermissoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 9px; }
-.permissao-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #eadbd2; border-radius: 7px; background: #fff; cursor: pointer; }
-.permissao-item input { width: auto; margin: 0; accent-color: #9a6048; }
+.permissao-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #dbd3e9; border-radius: 7px; background: #fff; cursor: pointer; }
+.permissao-item input { width: auto; margin: 0; accent-color: #634d95; }
 .permissao-item:has(input:disabled) { cursor: default; }
+
+/* Foto da categoria */
+.dica-foto { display: block; margin-top: 8px; color: #736a89; font-size: 12px; }
+.linha-categoria { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.mini-categoria { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1px solid #d2c9e2; }

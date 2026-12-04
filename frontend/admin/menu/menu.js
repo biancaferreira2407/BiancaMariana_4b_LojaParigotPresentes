@@ -54,4 +54,30 @@ if (btnPedidos && submenuPedidos) {
 
 
 const btnSair = document.getElementById('btnSair');
-if (btnSair) btnSair.addEventListener('click', () => window.sairDoAdmin && window.sairDoAdmin());
+if (btnSair) btnSair.addEventListener('click', () => window.sairDoAdmin && window.sairDoAdmin());
+
+// Menu da conta (cabeçalho): mostra o nome e o botão "Sair da conta".
+(function () {
+    const btn = document.getElementById('btnContaAdmin');
+    const painel = document.getElementById('painelContaAdmin');
+    const nome = document.getElementById('nomeContaAdmin');
+    if (!btn || !painel) return;
+
+    try {
+        const cliente = JSON.parse(sessionStorage.getItem('cliente'));
+        if (cliente && cliente.nome_pessoa && nome) nome.textContent = cliente.nome_pessoa;
+    } catch (erro) { /* mantém o texto padrão */ }
+
+    function alternar(abrir) {
+        painel.hidden = !abrir;
+        btn.setAttribute('aria-expanded', String(abrir));
+    }
+    btn.addEventListener('click', e => { e.stopPropagation(); alternar(painel.hidden); });
+    document.addEventListener('click', e => { if (!painel.hidden && !painel.contains(e.target)) alternar(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') alternar(false); });
+})();
+
+// Quem também é cliente vê "Entrar como cliente" no menu da conta.
+if (window.TrocarPerfil) {
+    TrocarPerfil.iniciar({ botao: document.getElementById('btnTrocarPerfil'), perfilAtual: 'admin', destino: '../../cliente/dashboard/dashboard.html' });
+}

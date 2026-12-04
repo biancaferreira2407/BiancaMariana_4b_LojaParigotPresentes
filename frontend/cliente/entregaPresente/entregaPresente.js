@@ -2,8 +2,7 @@ const CHAVE_CARRINHO = 'carrinhoParigot';
 const CHAVE_PREFERENCIAS = 'preferenciasPedidoParigot';
 const DESTINO_PAGAMENTO = '../formaPagamento/formaPagamento.html';
 const DESTINO_LOGIN = '../login/login.html';
-const API_ENDERECO = 'http://localhost:3001/pedido/endereco-cliente';
-const TAXA_ENTREGA_CENTAVOS = 700;
+const API = 'http://localhost:3001';
 const TAXA_EMBRULHO_UNIDADE_CENTAVOS = 150;
 
 const listaProdutos = document.getElementById('listaProdutos');
@@ -19,7 +18,11 @@ const botaoContinuar = document.getElementById('continuarPagamento');
 const mensagem = document.getElementById('mensagemPreferencias');
 const opcoesEmbrulho = document.getElementById('opcoesEmbrulho');
 const campoEndereco = document.getElementById('campoEndereco');
-const enderecoEntrega = document.getElementById('enderecoEntrega');
+const listaEnderecosEntrega = document.getElementById('listaEnderecosEntrega');
+const infoFrete = document.getElementById('infoFrete');
+const botaoNovoEnderecoEntrega = document.getElementById('botaoNovoEnderecoEntrega');
+const formNovoEndereco = document.getElementById('formNovoEndereco');
+const formEndereco = EnderecoForm.criar(document.getElementById('camposNovoEndereco'), { api: API });
 
 function lerJSON(chave, padrao) {
     try { const valor = JSON.parse(localStorage.getItem(chave) || 'null'); return valor ?? padrao; }
@@ -27,7 +30,10 @@ function lerJSON(chave, padrao) {
 }
 const carrinho = lerJSON(CHAVE_CARRINHO, []);
 const preferenciasSalvas = lerJSON(CHAVE_PREFERENCIAS, null);
-let enderecoCarregado = false;
+let enderecos = [];                 // endereços cadastrados do cliente
+let idEnderecoSelecionado = null;   // endereço escolhido para a entrega
+let freteAtual = null;              // { taxaCentavos, tipo, descricao } do endereço escolhido; null enquanto não calculado
+let calculandoFrete = false;
 function moedaCentavos(valor) { return (valor / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
 function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function recebimentoSelecionado() { return document.querySelector('input[name="recebimento"]:checked')?.value || ''; }
@@ -41,7 +47,7 @@ function calcularValores() {
     const subtotalCentavos = carrinho.reduce((s, i) => s + Math.round(Number(i.preco || 0) * 100) * Math.max(0, Number(i.quantidade) || 0), 0);
     const mapa = mapaEmbrulhos();
     const unidadesEmbrulhadas = carrinho.reduce((s, item) => s + (mapa[String(idProduto(item))] ? Math.max(0, Number(item.quantidade) || 0) : 0), 0);
-    const entregaCentavos = recebimentoSelecionado() === 'entrega' ? TAXA_ENTREGA_CENTAVOS : 0;
+    const entregaCentavos = recebimentoSelecionado() === 'entrega' && freteAtual ? freteAtual.taxaCentavos : 0;
     const embrulhoCentavos = unidadesEmbrulhadas * TAXA_EMBRULHO_UNIDADE_CENTAVOS;
     return { subtotalCentavos, entregaCentavos, embrulhoCentavos, totalParcialCentavos: subtotalCentavos + entregaCentavos + embrulhoCentavos, unidadesEmbrulhadas };
 }
@@ -70,39 +76,117 @@ function restaurarPreferencias() {
         if (input) input.checked = true;
     }
 }
-async function carregarEnderecoCadastrado() {
-    enderecoCarregado = false; enderecoEntrega.value = '';
-    if (!sessionStorage.getItem('token')) return false;
-    try {
-        const resposta = await fetch(API_ENDERECO, { headers: { Authorization: `Bearer ${sessionStorage.getItem('token')}` } });
-        const dados = await resposta.json();
-        if (!resposta.ok) throw new Error(dados.mensagem || 'Não foi possível consultar o endereço cadastrado.');
-        enderecoEntrega.value = dados.endereco || '';
-        enderecoCarregado = Boolean(enderecoEntrega.value.trim());
-        return enderecoCarregado;
-    } catch (erro) { console.warn(erro); mensagem.textContent = erro.message || 'Não foi possível carregar seu endereço.'; return false; }
+function cabecalhoAuth() { return { Authorization: `Bearer ${sessionStorage.getItem('token')}` }; }
+function textoEndereco(e) {
+    return `${e.rua}, ${e.numero}${e.complemento ? ` - ${e.complemento}` : ''} - ${e.bairro}, ${e.cidade}/${e.estado} - CEP ${String(e.cep).replace(/^(\d{5})(\d{3})$/, '$1-$2')}`;
 }
+function enderecoSelecionado() { return enderecos.find(e => e.id_endereco === idEnderecoSelecionado) || null; }
+
+async function carregarEnderecos() {
+    if (!sessionStorage.getItem('token')) return;
+    try {
+        const resposta = await fetch(`${API}/endereco/meus`, { headers: cabecalhoAuth() });
+        const dados = await resposta.json();
+        if (!resposta.ok) throw new Error(dados.mensagem || 'Não foi possível consultar seus endereços.');
+        enderecos = dados.enderecos;
+    } catch (erro) { console.warn(erro); mensagem.textContent = erro.message || 'Não foi possível carregar seus endereços.'; enderecos = []; }
+    // Mantém o endereço já escolhido antes (ou escolhe sozinho quando só existe um).
+    if (!enderecoSelecionado()) {
+        const salvo = Number(preferenciasSalvas?.idEndereco);
+        idEnderecoSelecionado = enderecos.find(e => e.id_endereco === salvo)?.id_endereco ?? (enderecos.length === 1 ? enderecos[0].id_endereco : null);
+        freteAtual = null;
+    }
+    renderizarEnderecos();
+    if (idEnderecoSelecionado && !freteAtual) await calcularFreteSelecionado();
+}
+
+function renderizarEnderecos() {
+    if (!enderecos.length) {
+        listaEnderecosEntrega.innerHTML = '<p class="nota">Você ainda não tem endereço cadastrado. Cadastre um abaixo para pedir entrega.</p>';
+        if (formNovoEndereco.hidden) abrirNovoEndereco();
+        return;
+    }
+    listaEnderecosEntrega.innerHTML = enderecos.map(e => `
+        <label class="endereco-opcao ${e.id_endereco === idEnderecoSelecionado ? 'selecionada' : ''}">
+            <input type="radio" name="enderecoEntrega" value="${e.id_endereco}" ${e.id_endereco === idEnderecoSelecionado ? 'checked' : ''}>
+            <span><strong>${escaparHTML(e.rua)}, ${escaparHTML(e.numero)}${e.complemento ? ` - ${escaparHTML(e.complemento)}` : ''}</strong>
+            <small>${escaparHTML(e.bairro)} · ${escaparHTML(e.cidade)}/${escaparHTML(e.estado)} · CEP ${escaparHTML(String(e.cep).replace(/^(\d{5})(\d{3})$/, '$1-$2'))}</small></span>
+        </label>`).join('');
+}
+
+async function calcularFreteSelecionado() {
+    freteAtual = null; infoFrete.textContent = '';
+    if (!idEnderecoSelecionado) { atualizarInterface(); return; }
+    const id = idEnderecoSelecionado;
+    calculandoFrete = true; infoFrete.textContent = 'Calculando o frete...'; atualizarInterface();
+    try {
+        const resposta = await fetch(`${API}/endereco/meus/${id}/frete`, { headers: cabecalhoAuth() });
+        const dados = await resposta.json();
+        if (id !== idEnderecoSelecionado) return; // o cliente trocou de endereço no meio do cálculo
+        if (!resposta.ok) throw new Error(dados.mensagem || 'Não foi possível calcular o frete.');
+        freteAtual = { taxaCentavos: Math.round(Number(dados.taxa_entrega) * 100), tipo: dados.tipo, descricao: dados.descricao };
+        infoFrete.textContent = dados.tipo === 'fixa'
+            ? `Entrega em Campo Mourão: taxa fixa de ${moedaCentavos(freteAtual.taxaCentavos)}.`
+            : `Frete calculado para ${dados.descricao.split(' - ')[0]} (cerca de ${Number(dados.distancia_km).toLocaleString('pt-BR')} km): ${moedaCentavos(freteAtual.taxaCentavos)}.`;
+    } catch (erro) {
+        if (id !== idEnderecoSelecionado) return;
+        console.warn(erro); infoFrete.textContent = erro.message || 'Não foi possível calcular o frete.';
+    } finally { if (id === idEnderecoSelecionado) { calculandoFrete = false; atualizarInterface(); } }
+}
+
+function abrirNovoEndereco() { formNovoEndereco.hidden = false; botaoNovoEnderecoEntrega.hidden = true; formEndereco.limpar(); }
+function fecharNovoEndereco() { formNovoEndereco.hidden = true; botaoNovoEnderecoEntrega.hidden = false; formEndereco.limpar(); }
+
+botaoNovoEnderecoEntrega.addEventListener('click', () => { abrirNovoEndereco(); formEndereco.focar(); });
+document.getElementById('cancelarNovoEndereco').addEventListener('click', () => { if (enderecos.length) fecharNovoEndereco(); });
+
+formNovoEndereco.addEventListener('submit', async evento => {
+    evento.preventDefault();
+    const dados = formEndereco.obterDados();
+    if (!dados) return;
+    const botao = document.getElementById('salvarNovoEndereco'); botao.disabled = true;
+    try {
+        const resposta = await fetch(`${API}/endereco/meus`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...cabecalhoAuth() }, body: JSON.stringify(dados) });
+        const resultado = await resposta.json();
+        if (!resposta.ok) throw new Error(resultado.mensagem || 'Não foi possível salvar o endereço.');
+        enderecos.push(resultado.endereco);
+        idEnderecoSelecionado = resultado.endereco.id_endereco; freteAtual = null;
+        fecharNovoEndereco(); renderizarEnderecos();
+        await calcularFreteSelecionado();
+    } catch (erro) { mensagem.textContent = erro.message; }
+    finally { botao.disabled = false; }
+});
+
+listaEnderecosEntrega.addEventListener('change', async evento => {
+    if (evento.target.name !== 'enderecoEntrega') return;
+    idEnderecoSelecionado = Number(evento.target.value);
+    renderizarEnderecos();
+    await calcularFreteSelecionado();
+});
+
 function atualizarInterface() {
     const recebimento = recebimentoSelecionado(); const mapa = mapaEmbrulhos();
     const valores = calcularValores();
     resumoRecebimento.textContent = recebimento === 'retirada' ? 'Retirada na loja' : recebimento === 'entrega' ? 'Entrega' : 'A escolher';
     resumoEmbrulho.textContent = valores.unidadesEmbrulhadas ? `${valores.unidadesEmbrulhadas} unidade(s)` : 'Nenhum';
     campoEndereco.hidden = recebimento !== 'entrega';
-    observacaoEntrega.textContent = recebimento === 'entrega' ? 'Endereço cadastrado na sua conta. O campo não pode ser editado nesta etapa.' : recebimento === 'retirada' ? 'A loja informará os detalhes e o horário disponíveis para retirada.' : 'Selecione como deseja receber seu pedido.';
+    observacaoEntrega.textContent = recebimento === 'entrega' ? 'Escolha um dos seus endereços cadastrados ou cadastre um novo, de qualquer cidade.' : recebimento === 'retirada' ? 'A loja informará os detalhes e o horário disponíveis para retirada.' : 'Selecione como deseja receber seu pedido.';
     document.querySelectorAll('.opcao').forEach(opcao => { const input = opcao.querySelector('input'); opcao.classList.toggle('selecionada', input.checked); });
     taxaEntregaEl.textContent = moedaCentavos(valores.entregaCentavos);
     taxaEmbrulhoEl.textContent = moedaCentavos(valores.embrulhoCentavos);
     totalParcialEl.textContent = moedaCentavos(valores.totalParcialCentavos);
-    const enderecoValido = recebimento !== 'entrega' || enderecoCarregado || !sessionStorage.getItem('token');
-    botaoContinuar.disabled = !recebimento || !enderecoValido || carrinho.length === 0;
+    const logado = Boolean(sessionStorage.getItem('token'));
+    // Com entrega, só avança com um endereço escolhido e o frete já calculado (sem login o botão leva ao login).
+    const entregaPronta = recebimento !== 'entrega' || !logado || (Boolean(idEnderecoSelecionado) && Boolean(freteAtual) && !calculandoFrete);
+    botaoContinuar.disabled = !recebimento || !entregaPronta || carrinho.length === 0;
     if (!recebimento) mensagem.textContent = 'Escolha retirada ou entrega.';
-    else if (recebimento === 'entrega' && !sessionStorage.getItem('token')) mensagem.textContent = 'Para usar entrega, entre na sua conta para carregar o endereço cadastrado.';
-    else if (recebimento === 'entrega' && !enderecoValido) mensagem.textContent = 'Não há endereço cadastrado na sua conta. Atualize seu cadastro para solicitar entrega.';
-    else mensagem.textContent = '';
+    else if (recebimento === 'entrega' && !logado) mensagem.textContent = 'Para usar entrega, entre na sua conta para escolher um endereço.';
+    else if (recebimento === 'entrega' && !idEnderecoSelecionado) mensagem.textContent = enderecos.length ? 'Selecione o endereço de entrega.' : 'Cadastre um endereço para solicitar entrega.';
+    else if (mensagem.textContent && /^(Escolha|Para usar|Selecione|Cadastre)/.test(mensagem.textContent)) mensagem.textContent = '';
 }
 document.querySelectorAll('input[name="recebimento"]').forEach(input => input.addEventListener('change', async () => {
-    if (input.value === 'entrega' && input.checked && sessionStorage.getItem('token')) await carregarEnderecoCadastrado();
     atualizarInterface();
+    if (input.value === 'entrega' && input.checked && sessionStorage.getItem('token')) { await carregarEnderecos(); atualizarInterface(); }
 }));
 botaoContinuar.addEventListener('click', async () => {
     const recebimento = recebimentoSelecionado();
@@ -111,13 +195,21 @@ botaoContinuar.addEventListener('click', async () => {
         localStorage.setItem(CHAVE_PREFERENCIAS, JSON.stringify({ recebimento: 'entrega', embrulhos: mapaEmbrulhos() }));
         window.location.href = DESTINO_LOGIN; return;
     }
-    if (recebimento === 'entrega' && !enderecoCarregado) await carregarEnderecoCadastrado();
     atualizarInterface();
     if (botaoContinuar.disabled) return;
-    const preferencias = { recebimento, enderecoEntrega: recebimento === 'entrega' ? enderecoEntrega.value.trim() : null, embrulhos: mapaEmbrulhos(), atualizadoEm: new Date().toISOString() };
+    const e = recebimento === 'entrega' ? enderecoSelecionado() : null;
+    // O servidor recalcula o frete a partir do endereço; estes valores servem para exibir as próximas etapas.
+    const preferencias = {
+        recebimento,
+        idEndereco: e ? e.id_endereco : null,
+        enderecoEntrega: e ? textoEndereco(e) : null,
+        taxaEntregaCentavos: e ? freteAtual.taxaCentavos : 0,
+        embrulhos: mapaEmbrulhos(),
+        atualizadoEm: new Date().toISOString()
+    };
     localStorage.setItem(CHAVE_PREFERENCIAS, JSON.stringify(preferencias));
     window.location.href = DESTINO_PAGAMENTO;
 });
 restaurarPreferencias(); renderizarOpcoesEmbrulho(); renderizarResumo();
-if (recebimentoSelecionado() === 'entrega' && sessionStorage.getItem('token')) carregarEnderecoCadastrado().then(atualizarInterface);
+if (recebimentoSelecionado() === 'entrega' && sessionStorage.getItem('token')) carregarEnderecos().then(atualizarInterface);
 atualizarInterface();

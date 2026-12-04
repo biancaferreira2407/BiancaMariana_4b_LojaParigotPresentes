@@ -2,16 +2,18 @@
 <html lang="pt-BR">
 
 <head>
+    <script src="../../cookies/sessao.js"></script>
     <script src="../auth-admin.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CRUD Categoria</title>
     <link rel="stylesheet" href="../tema-crud.css">
+    <link rel="stylesheet" href="../../tema.css">
 </head>
 
 <body onload="listar()">
     <header>
-        <a href="../menu/menu.html" class="btn-voltar-menu">← Voltar ao Menu</a>
+        <a href="../menu/menu.html" class="btn-voltar-menu" aria-label="Voltar ao Menu" title="Voltar ao Menu" data-voltar><svg class="seta-voltar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></a>
 
         <h1>Cadastro de Categoria</h1>
         <p>Gerencie as categorias do sistema.</p>
@@ -41,6 +43,17 @@
                     <input type="button" value="Cancelar" id="btCancelar" onclick="cancelarOperacao()" style="display:none;">
                 </div>
             </section>
+
+            <aside class="form-direita">
+                <h2>Foto da Categoria</h2>
+                <p class="instrucao-imagem">(Clique na imagem para escolher a foto)</p>
+                <div class="img-container">
+                    <img id="imgCategoria" src="http://localhost:3001/imagens/silhueta.jpeg" alt="Foto da categoria" onclick="acionarUpload()">
+                    <input type="file" id="inputImagem" accept="image/*" style="display: none;" onchange="previewImagem()">
+                </div>
+                <input type="button" value="Remover foto" id="btRemoverFoto" onclick="removerFotoSalva()" style="display:none;">
+                <small class="dica-foto">A foto fica em imagens/imagensCategoria/&lt;id da categoria&gt;.jpeg</small>
+            </aside>
         </div>
 
         <section class="lista-categorias">

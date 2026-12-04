@@ -1,16 +1,18 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <script src="../../../cookies/sessao.js"></script>
     <script src="../../auth-admin.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gerenciar Pedidos - Parigot Presentes</title>
     <link rel="stylesheet" href="../../tema-crud.css">
     <link rel="stylesheet" href="./gerenciarPedidos.css">
+    <link rel="stylesheet" href="../../../tema.css">
 </head>
 <body>
     <header>
-        <a href="../../menu/menu.html" class="btn-voltar-menu">← Voltar ao Menu</a>
+        <a href="../../menu/menu.html" class="btn-voltar-menu" aria-label="Voltar ao Menu" title="Voltar ao Menu" data-voltar><svg class="seta-voltar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></a>
         <h1>Gerenciar Pedidos</h1>
         <p>Confirme os pagamentos e acompanhe a entrega de cada pedido.</p>
     </header>
@@ -25,6 +27,9 @@
                 </button>
                 <button type="button" class="gp-aba" id="abaConfirmado" role="tab" aria-selected="false" data-aba="confirmado">
                     Pagamento confirmado <span class="gp-contador" id="contConfirmado">0</span>
+                </button>
+                <button type="button" class="gp-aba" id="abaCancelamentos" role="tab" aria-selected="false" data-aba="cancelamentos">
+                    Cancelamentos e estornos <span class="gp-contador" id="contCancelamentos">0</span>
                 </button>
             </div>
 
@@ -71,7 +76,27 @@
         </div>
     </div>
 
+    <div id="modalCancelar" class="gp-modal" aria-hidden="true">
+        <div class="gp-modal-conteudo gp-modal-pequeno" role="dialog" aria-modal="true" aria-labelledby="tituloCancelar">
+            <div class="gp-modal-topo">
+                <h2 id="tituloCancelar">Cancelar pedido</h2>
+                <button type="button" id="btnFecharCancelar" class="gp-fechar" aria-label="Fechar">&times;</button>
+            </div>
+            <form id="formCancelar" class="gp-detalhes" novalidate>
+                <p id="textoCancelar"></p>
+                <label for="motivoCancelamento"><strong>Motivo do cancelamento</strong> (o cliente vai ler)</label>
+                <textarea id="motivoCancelamento" class="gp-textarea" maxlength="250" rows="3" placeholder="Ex.: produto indisponível"></textarea>
+                <p id="erroCancelar" class="gp-msg gp-erro" role="alert"></p>
+                <div class="gp-rodape-modal">
+                    <button type="button" class="gp-btn" id="btnVoltarCancelar" aria-label="Voltar" title="Voltar" data-voltar><svg class="seta-voltar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button>
+                    <button type="submit" class="gp-btn gp-desfazer" id="btnConfirmarCancelar">Enviar cancelamento</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script src="./gerenciarPedidos.js" defer></script>
     <script src="../../notificacoes.js" defer></script>
+    <script src="../../../combobox-pesquisavel.js"></script>
 </body>
 </html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <script src="../../cookies/sessao.js"></script>
+    <script src="../../cookies/cookies-aviso.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notificações | Parigot Presentes</title>
+    <link rel="stylesheet" href="notificacoes.css">
+    <link rel="stylesheet" href="../../tema.css">
+</head>
+<body class="tema-cliente">
+    <header class="cabecalho">
+        <a class="identidade-loja" href="../dashboard/dashboard.html" aria-label="Voltar à loja"><span>Parigot <strong>Presentes</strong></span></a>
+        <a class="link-voltar" href="../dashboard/dashboard.html" aria-label="Voltar para a loja" title="Voltar para a loja" data-voltar><svg class="seta-voltar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></a>
+    </header>
+
+    <main class="pagina">
+        <p class="sobretitulo">ÁREA DO CLIENTE</p>
+        <h1>Notificações</h1>
+        <p class="descricao">Avisos sobre os seus pedidos: confirmação de entrega, cancelamentos e estornos.</p>
+
+        <p id="mensagem" class="mensagem" role="status" aria-live="polite"></p>
+        <div id="lista" class="lista"><p class="vazio">Carregando...</p></div>
+    </main>
+
+    <script src="notificacoes.js"></script>
+</body>
+</html>

@@ -18,6 +18,27 @@ if (emailContaCriada) {
     campoSenha.focus();
 }
 
+// Cookie de preferências: preenche o e-mail lembrado (só se a pessoa permitiu esse tipo de cookie).
+const caixaLembrar = document.getElementById('lembrarEmail');
+if (window.CookiesAviso && !emailContaCriada && CookiesAviso.permitido('preferencias')) {
+    const emailLembrado = CookiesAviso.ler('email_lembrado');
+    if (emailLembrado) {
+        document.getElementById('usuario').value = emailLembrado;
+        caixaLembrar.checked = true;
+        campoSenha.focus();
+    }
+}
+
+// Lê a resposta do servidor. Se vier algo que não é JSON (erro 500 do Express, página de erro),
+// mostra uma mensagem útil em vez de dizer que o servidor está desligado.
+async function lerResposta(resposta) {
+    try {
+        return await resposta.json();
+    } catch (erro) {
+        return { sucesso: false, mensagem: `O servidor respondeu com um erro inesperado (HTTP ${resposta.status}). Veja o terminal do backend para o motivo.` };
+    }
+}
+
 let usuarioLogin = '';
 let senhaLogin = '';
 
@@ -75,7 +96,7 @@ formLogin.addEventListener('submit', async (evento) => {
             })
         });
 
-        const dados = await resposta.json();
+        const dados = await lerResposta(resposta);
 
         // Cadastro feito pelo admin, sem senha: segue para criar a senha com código por e-mail.
         if (dados.primeiroAcesso) {
@@ -125,7 +146,7 @@ async function escolherPerfil(perfil) {
             })
         });
 
-        const dados = await resposta.json();
+        const dados = await lerResposta(resposta);
 
         if (!resposta.ok) {
             mensagemLogin.textContent = dados.mensagem;
@@ -147,6 +168,16 @@ async function escolherPerfil(perfil) {
 
 // Armazenar dados e redirecionar
 function finalizarLogin(dados) {
+    // Marcar "Lembrar meu e-mail" é a autorização para o cookie de preferências (dura 30 dias).
+    if (window.CookiesAviso && caixaLembrar) {
+        if (caixaLembrar.checked) {
+            CookiesAviso.permitir('preferencias');
+            CookiesAviso.gravar('email_lembrado', (dados.cliente && dados.cliente.email_pessoa) || usuarioLogin, 30);
+        } else {
+            CookiesAviso.apagar('email_lembrado');
+        }
+    }
+
     sessionStorage.setItem('token', dados.token);
     sessionStorage.setItem('cliente', JSON.stringify(dados.cliente));
     sessionStorage.setItem('perfil', dados.perfil);

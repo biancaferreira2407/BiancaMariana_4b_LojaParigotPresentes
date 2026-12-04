@@ -33,7 +33,7 @@ function mostrarPreferenciasPedido() {
     const mapa = preferencias?.embrulhos || {};
     const qtd = carrinho.reduce((total, item) => { const id = String(item.id_produto ?? item.id ?? item.produto_id_produto); return total + (mapa[id] === true ? Math.max(0, Number(item.quantidade) || 0) : 0); }, 0);
     embrulho.textContent = qtd ? `${qtd} unidade(s) · ${moedaCentavos(qtd * 150)}` : 'Nenhum';
-    entrega.textContent = preferencias?.recebimento === 'entrega' ? `${preferencias.enderecoEntrega || 'Endereço cadastrado'} · R$ 7,00` : preferencias?.recebimento === 'retirada' ? 'Sem taxa' : 'A combinar';
+    entrega.textContent = preferencias?.recebimento === 'entrega' ? `${preferencias.enderecoEntrega || 'Endereço selecionado'} · ${moedaCentavos(Number(preferencias.taxaEntregaCentavos) || 0)}` : preferencias?.recebimento === 'retirada' ? 'Sem taxa' : 'A combinar';
 }
 function lerCarrinho() {
     try {
@@ -57,7 +57,8 @@ const unidadesEmbrulhadas = carrinho.reduce((soma, item) => {
     const id = String(item.id_produto ?? item.id ?? item.produto_id_produto);
     return soma + (preferenciasCheckout.embrulhos?.[id] === true ? Math.max(0, Number(item.quantidade) || 0) : 0);
 }, 0);
-const taxaEntregaCentavos = preferenciasCheckout.recebimento === 'entrega' ? 700 : 0;
+// Valor de exibição vindo da etapa anterior; o servidor recalcula o frete pelo endereço e confere o total.
+const taxaEntregaCentavos = preferenciasCheckout.recebimento === 'entrega' ? Math.max(0, Math.round(Number(preferenciasCheckout.taxaEntregaCentavos) || 0)) : 0;
 const taxaEmbrulhoCentavos = unidadesEmbrulhadas * 150;
 const totalCarrinhoCentavos = totalProdutosCentavos + taxaEntregaCentavos + taxaEmbrulhoCentavos;
 

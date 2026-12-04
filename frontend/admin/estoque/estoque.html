@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <script src="../../cookies/sessao.js"></script>
+    <script src="../auth-admin.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de estoque | Parigot Presentes</title>
+    <link rel="stylesheet" href="estoque.css">
+    <link rel="stylesheet" href="../tema-loja.css">
+    <link rel="stylesheet" href="../../tema.css">
+</head>
+<body>
+    <header>
+        <a href="../menu/menu.html" class="btn-voltar-menu" aria-label="Voltar ao Menu" title="Voltar ao Menu" data-voltar><svg class="seta-voltar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></a>
+        <h1>Controle de Estoque</h1>
+        <p>Acompanhe a quantidade de cada produto, registre entradas e saídas e veja o histórico.</p>
+    </header>
+    <main class="pagina-estoque">
+
+        <section class="cartoes" aria-label="Resumo do estoque">
+            <div class="cartao"><span class="cartao-titulo">Produtos cadastrados</span><strong id="resTotalProdutos">-</strong></div>
+            <div class="cartao"><span class="cartao-titulo">Unidades em estoque</span><strong id="resTotalUnidades">-</strong></div>
+            <div class="cartao"><span class="cartao-titulo">Valor em estoque</span><strong id="resValorEstoque">-</strong></div>
+            <button type="button" class="cartao cartao-alerta cartao-baixo" id="cartaoBaixos" title="Ver produtos com estoque baixo"><span class="cartao-titulo">Estoque baixo</span><strong id="resBaixos">-</strong></button>
+            <button type="button" class="cartao cartao-alerta cartao-esgotado" id="cartaoEsgotados" title="Ver produtos esgotados"><span class="cartao-titulo">Esgotados</span><strong id="resEsgotados">-</strong></button>
+        </section>
+
+        <nav class="abas" aria-label="Seções do estoque">
+            <button class="aba ativa" data-alvo="posicao">Posição atual</button>
+            <button class="aba" data-alvo="movimentacoes">Movimentações</button>
+        </nav>
+
+        <section class="painel" id="painel-posicao">
+            <div class="filtros">
+                <input type="search" id="filtroBusca" placeholder="Buscar por nome ou ID do produto" aria-label="Buscar produto">
+                <select id="filtroSituacao" aria-label="Filtrar por situação">
+                    <option value="">Todas as situações</option>
+                    <option value="esgotado">Esgotados</option>
+                    <option value="baixo">Estoque baixo</option>
+                    <option value="normal">Estoque normal</option>
+                </select>
+                <select id="filtroCategoria" aria-label="Filtrar por categoria">
+                    <option value="">Todas as categorias</option>
+                </select>
+                <button type="button" class="atualizar" id="btnAtualizarPosicao">Atualizar</button>
+            </div>
+            <div class="tabela-responsiva">
+                <table>
+                    <thead>
+                        <tr><th>ID</th><th>Produto</th><th>Categoria</th><th>Em estoque</th><th>Mínimo</th><th>Situação</th><th>Valor em estoque</th><th>Ações</th></tr>
+                    </thead>
+                    <tbody id="listaPosicao"><tr><td colspan="8">Carregando...</td></tr></tbody>
+                </table>
+            </div>
+            <p class="observacao">Os produtos esgotados e com estoque baixo aparecem primeiro. "Baixo" significa quantidade igual ou menor que o mínimo definido para o produto.</p>
+        </section>
+
+        <section class="painel" id="painel-movimentacoes" hidden>
+            <div class="filtros">
+                <select id="filtroProdutoMov" aria-label="Filtrar por produto">
+                    <option value="">Todos os produtos</option>
+                </select>
+                <select id="filtroTipoMov" aria-label="Filtrar por tipo">
+                    <option value="">Todos os tipos</option>
+                    <option value="entrada">Entrada</option>
+                    <option value="saida">Saída</option>
+                    <option value="ajuste">Ajuste</option>
+                    <option value="venda">Venda</option>
+                    <option value="devolucao">Devolução</option>
+                    <option value="cadastro">Cadastro</option>
+                    <option value="cancelamento">Cancelamento</option>
+                </select>
+                <button type="button" class="atualizar" id="btnAtualizarMov">Atualizar</button>
+            </div>
+            <div class="tabela-responsiva">
+                <table>
+                    <thead>
+                        <tr><th>Data e hora</th><th>Produto</th><th>Tipo</th><th>Variação</th><th>Estoque</th><th>Motivo</th><th>Responsável</th></tr>
+                    </thead>
+                    <tbody id="listaMovimentacoes"><tr><td colspan="7">Carregando...</td></tr></tbody>
+                </table>
+            </div>
+            <p class="observacao">Mostra as 300 movimentações mais recentes. Vendas e devoluções são registradas automaticamente.</p>
+        </section>
+
+        <p class="mensagem" id="mensagem" role="status" aria-live="polite"></p>
+    </main>
+
+    <!-- Registrar entrada / saída / ajuste -->
+    <dialog id="dlgMovimento">
+        <form method="dialog" id="formMovimento" novalidate>
+            <h2 id="dlgMovTitulo">Movimentar estoque</h2>
+            <p class="dlg-produto" id="dlgMovProduto"></p>
+
+            <div class="tipos" role="radiogroup" aria-label="Tipo de movimentação">
+                <label><input type="radio" name="tipoMov" value="entrada" checked><span>➕ Entrada</span></label>
+                <label><input type="radio" name="tipoMov" value="saida"><span>➖ Saída</span></label>
+                <label><input type="radio" name="tipoMov" value="ajuste"><span>📝 Ajuste</span></label>
+            </div>
+            <p class="dica" id="dicaTipo"></p>
+
+            <label for="inputQuantidadeMov" id="rotuloQuantidade">Quantidade</label>
+            <input type="text" inputmode="numeric" id="inputQuantidadeMov" autocomplete="off">
+
+            <label for="inputMotivoMov" id="rotuloMotivo">Motivo</label>
+            <input type="text" id="inputMotivoMov" maxlength="250" autocomplete="off">
+
+            <p class="previa" id="previaMov"></p>
+            <p class="erro-dlg" id="erroMov" role="alert"></p>
+
+            <div class="dlg-botoes">
+                <button type="button" class="btn-sec" id="btnCancelarMov">Cancelar</button>
+                <button type="submit" class="btn-prim" id="btnConfirmarMov">Confirmar</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Estoque mínimo -->
+    <dialog id="dlgMinimo">
+        <form method="dialog" id="formMinimo" novalidate>
+            <h2>Estoque mínimo</h2>
+            <p class="dlg-produto" id="dlgMinProduto"></p>
+            <p class="dica">Quando a quantidade em estoque for igual ou menor que este valor, o produto aparece como "baixo".</p>
+            <label for="inputQuantidadeMinima">Estoque mínimo</label>
+            <input type="text" inputmode="numeric" id="inputQuantidadeMinima" autocomplete="off">
+            <p class="erro-dlg" id="erroMin" role="alert"></p>
+            <div class="dlg-botoes">
+                <button type="button" class="btn-sec" id="btnCancelarMin">Cancelar</button>
+                <button type="submit" class="btn-prim">Salvar</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="estoque.js"></script>
+    <script src="../../combobox-pesquisavel.js"></script>
+</body>
+</html>

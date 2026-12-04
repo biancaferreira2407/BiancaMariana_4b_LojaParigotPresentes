@@ -1,16 +1,25 @@
 
 const { query } = require('../database');
 const crypto = require('crypto');
-const nodemailer = require('nodemailer');
 
-// Configuração do Gmail
-const transporter = nodemailer.createTransport({
-    service: 'gmail',
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: (process.env.EMAIL_APP_PASSWORD || '').replace(/\s/g, '')
-    }
-});
+// O envio (Gmail ou modo de teste) fica em utils/email.js
+const { enviarEmail } = require('../utils/email');
+
+// Cria a tabela dos códigos de recuperação/primeiro acesso se ela ainda não existir
+// (bancos antigos não a têm e o "Esqueci minha senha" falhava com erro 500).
+exports.garantirTabela = async () => {
+    await query(`
+        CREATE TABLE IF NOT EXISTS public.recuperacao_senha (
+            email_pessoa VARCHAR(75) PRIMARY KEY,
+            codigo_hash VARCHAR(64),
+            token_hash VARCHAR(64),
+            expira_em TIMESTAMP NOT NULL,
+            solicitado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            verificado_em TIMESTAMP,
+            tentativas INTEGER NOT NULL DEFAULT 0
+        )
+    `);
+};
 
 // Gera um hash SHA-256
 function gerarHash(valor) {
@@ -27,12 +36,7 @@ function compararHash(valor, hashSalvo) {
 
 // Envia o código por e-mail
 async function enviarCodigo(email, codigo, primeiroAcesso = false) {
-    if (!process.env.EMAIL_USER || !process.env.EMAIL_APP_PASSWORD) {
-        throw new Error('As configurações do Gmail não foram preenchidas.');
-    }
-
-    await transporter.sendMail({
-        from: `"Parigot Presentes" <${process.env.EMAIL_USER}>`,
+    await enviarEmail({
         to: email,
         subject: primeiroAcesso ? 'Código para criar sua senha' : 'Código para recuperação de senha',
         html: `
@@ -56,7 +60,7 @@ async function enviarCodigo(email, codigo, primeiroAcesso = false) {
                 <p>Se você não solicitou isso, ignore este e-mail.</p>
             </div>
         `
-    });
+    }, codigo);
 }
 
 // Resposta genérica para não revelar se o e-mail existe

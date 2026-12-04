@@ -52,13 +52,23 @@ async function carregarPedidos() {
 
 /* ---------- Renderização ---------- */
 
+const pedidoCancelado = p => semAcento(p.status_pedido) === 'cancelado';
+// Na aba "Cancelamentos e estornos": cancelados e os que aguardam o cliente aceitar o cancelamento.
+const emCancelamentos = p => pedidoCancelado(p) || p.cancelamento_status === 'aguardando_cliente';
+
+function formatarDataHora(valor) {
+    return valor ? new Date(valor).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+}
+
 function pedidosDaAba() {
     const confirmados = abaAtual === 'confirmado';
+    const cancelamentos = abaAtual === 'cancelamentos';
     const termo = semAcento(buscar.value);
     const status = filtroStatus.value;
 
     return pedidos.filter(p => {
-        if (pagamentoConfirmado(p) !== confirmados) return false;
+        if (emCancelamentos(p) !== cancelamentos) return false;
+        if (!cancelamentos && pagamentoConfirmado(p) !== confirmados) return false;
         if (confirmados && status && statusPedidoNormalizado(p) !== status) return false;
         if (!termo) return true;
         const texto = [p.id_pedido, p.data_pedido, formatarData(p.data_pedido), p.nome_cliente || ''].join(' ');
@@ -66,33 +76,95 @@ function pedidosDaAba() {
     });
 }
 
+// Resposta do cliente sobre a entrega (só pedidos para entrega que a loja marcou como "Entregue").
+function notaEntrega(p) {
+    if (p.entrega_ou_retirada !== 'entrega' || statusPedidoNormalizado(p) !== 'Entregue' || !p.entregue_em) return '';
+    if (p.confirmacao_entrega === 'recebido') return '<small class="gp-nota">✔ Cliente confirmou o recebimento</small>';
+    if (p.confirmacao_entrega === 'nao_recebido') return '<small class="gp-nota gp-atrasado">⚠ Cliente informou que NÃO recebeu</small>';
+    return Date.now() <= new Date(p.prazo_entrega).getTime()
+        ? `<small class="gp-nota">Aguardando o cliente confirmar (até ${formatarDataHora(p.prazo_entrega)})</small>`
+        : '<small class="gp-nota">Prazo de 24h encerrado sem resposta do cliente</small>';
+}
+
+function notaCancelamentoRecusado(p) {
+    return p.cancelamento_status === 'recusado' ? '<small class="gp-nota gp-atrasado">O cliente recusou o cancelamento</small>' : '';
+}
+
+function botaoCancelar(p) {
+    const entregueOk = statusPedidoNormalizado(p) === 'Entregue' && p.confirmacao_entrega !== 'nao_recebido' && pagamentoConfirmado(p);
+    return `<button type="button" class="gp-btn gp-desfazer" data-cancelar="${p.id_pedido}" ${entregueOk ? 'disabled title="Pedido já entregue: use as devoluções."' : 'title="Pedir o cancelamento deste pedido"'}>✖ Cancelar pedido</button>`;
+}
+
+function textoSituacaoCancelamento(p) {
+    if (p.cancelamento_status === 'aguardando_cliente') {
+        return `Aguardando o cliente aceitar<small class="gp-nota">Motivo: ${escapeHtml(p.cancelamento_motivo || '-')}</small>`;
+    }
+    return `Cancelado ${p.cancelamento_origem === 'cliente' ? 'pelo cliente' : 'pela loja'}${p.cancelamento_motivo ? `<small class="gp-nota">Motivo: ${escapeHtml(p.cancelamento_motivo)}</small>` : ''}`;
+}
+
+function textoEstorno(p) {
+    switch (p.estorno_status) {
+        case 'pendente': {
+            const vencido = Date.now() > new Date(p.estorno_prazo).getTime();
+            return `Fazer até ${formatarDataHora(p.estorno_prazo)}${vencido ? '<small class="gp-nota gp-atrasado">⚠ Prazo vencido</small>' : ''}`;
+        }
+        case 'aguardando_cliente': return `Feito em ${formatarDataHora(p.estorno_realizado_em)}<small class="gp-nota">Aguardando o cliente confirmar</small>`;
+        case 'confirmado': return '✔ Confirmado pelo cliente';
+        case 'nao_recebido': return '<span class="gp-atrasado">⚠ Cliente diz que NÃO recebeu</span>';
+        default: return pagamentoConfirmado(p) && pedidoCancelado(p) ? '-' : 'Sem estorno';
+    }
+}
+
 function renderizar() {
-    const totalConfirmados = pedidos.filter(pagamentoConfirmado).length;
+    const ativos = pedidos.filter(p => !emCancelamentos(p));
+    const totalConfirmados = ativos.filter(pagamentoConfirmado).length;
     document.getElementById('contConfirmado').textContent = totalConfirmados;
-    document.getElementById('contNaoConfirmado').textContent = pedidos.length - totalConfirmados;
+    document.getElementById('contNaoConfirmado').textContent = ativos.length - totalConfirmados;
+    document.getElementById('contCancelamentos').textContent = pedidos.filter(emCancelamentos).length;
 
     const confirmados = abaAtual === 'confirmado';
+    const cancelamentos = abaAtual === 'cancelamentos';
     campoFiltroStatus.hidden = !confirmados;
 
-    tabelaCabecalho.innerHTML = confirmados
-        ? '<tr><th>ID</th><th>Data</th><th>Cliente</th><th>Recebimento</th><th>Total</th><th>Status do pedido</th><th>Ações</th></tr>'
-        : '<tr><th>ID</th><th>Data</th><th>Cliente</th><th>Recebimento</th><th>Total</th><th>Pagamento</th><th>Ações</th></tr>';
+    tabelaCabecalho.innerHTML = cancelamentos
+        ? '<tr><th>ID</th><th>Data</th><th>Cliente</th><th>Total</th><th>Situação</th><th>Estorno</th><th>Ações</th></tr>'
+        : confirmados
+            ? '<tr><th>ID</th><th>Data</th><th>Cliente</th><th>Recebimento</th><th>Total</th><th>Status do pedido</th><th>Ações</th></tr>'
+            : '<tr><th>ID</th><th>Data</th><th>Cliente</th><th>Recebimento</th><th>Total</th><th>Pagamento</th><th>Ações</th></tr>';
 
     const lista = pedidosDaAba();
     const colunas = 7;
     if (!lista.length) {
         tabelaCorpo.innerHTML = `<tr><td colspan="${colunas}" class="gp-vazio">${
-            confirmados ? 'Nenhum pedido com pagamento confirmado encontrado.' : 'Nenhum pedido aguardando confirmação de pagamento.'
+            cancelamentos ? 'Nenhum cancelamento ou estorno por enquanto.'
+                : confirmados ? 'Nenhum pedido com pagamento confirmado encontrado.' : 'Nenhum pedido aguardando confirmação de pagamento.'
         }</td></tr>`;
         return;
     }
 
     tabelaCorpo.innerHTML = lista.map(p => {
         const recebimento = p.entrega_ou_retirada === 'entrega' ? 'Entrega' : (p.entrega_ou_retirada === 'retirada' ? 'Retirada' : '-');
-        const comuns = `
-            <td>${p.id_pedido}</td>
+        const cliente = `<td>${p.id_pedido}</td>
             <td>${formatarData(p.data_pedido)}</td>
-            <td>${escapeHtml(p.nome_cliente || 'Sem cliente')}</td>
+            <td>${escapeHtml(p.nome_cliente || 'Sem cliente')}</td>`;
+
+        if (cancelamentos) {
+            const acoes = [`<button type="button" class="gp-btn" data-detalhes="${p.id_pedido}">👁 Detalhes</button>`];
+            if (['pendente', 'nao_recebido'].includes(p.estorno_status)) {
+                acoes.push(`<button type="button" class="gp-btn gp-principal" data-estorno="${p.id_pedido}" title="Marque depois de devolver o dinheiro ao cliente">💸 Estorno realizado</button>`);
+            }
+            if (p.cancelamento_status === 'aguardando_cliente') {
+                acoes.push(`<button type="button" class="gp-btn" data-retirar="${p.id_pedido}">↩ Retirar solicitação</button>`);
+            }
+            return `<tr>${cliente}
+                <td>${formatarMoeda(p.valor_total)}</td>
+                <td>${textoSituacaoCancelamento(p)}</td>
+                <td>${textoEstorno(p)}</td>
+                <td><div class="gp-acoes">${acoes.join('')}</div></td>
+            </tr>`;
+        }
+
+        const comuns = `${cliente}
             <td>${recebimento}</td>
             <td>${formatarMoeda(p.valor_total)}</td>`;
 
@@ -104,18 +176,21 @@ function renderizar() {
                     <select class="gp-select-status ${classeStatus(atual)}" data-status-pedido="${p.id_pedido}" aria-label="Status do pedido ${p.id_pedido}">
                         ${STATUS_PEDIDO.map(s => `<option value="${s}" ${s === atual ? 'selected' : ''}>${s}</option>`).join('')}
                     </select>
+                    ${notaEntrega(p)}${notaCancelamentoRecusado(p)}
                 </td>
                 <td><div class="gp-acoes">
                     <button type="button" class="gp-btn" data-detalhes="${p.id_pedido}">👁 Detalhes</button>
                     <button type="button" class="gp-btn gp-desfazer" data-desfazer="${p.id_pedido}" ${entregue ? 'disabled title="Pedido já entregue: mude o status para Pedido pronto ou Em andamento antes de desfazer."' : 'title="Voltar este pedido para Pagamento não confirmado"'}>↩ Desfazer confirmação</button>
+                    ${botaoCancelar(p)}
                 </div></td>
             </tr>`;
         }
         return `<tr>${comuns}
-            <td><span class="gp-selo">Não confirmado</span></td>
+            <td><span class="gp-selo">Não confirmado</span>${notaCancelamentoRecusado(p)}</td>
             <td><div class="gp-acoes">
                 <button type="button" class="gp-btn" data-detalhes="${p.id_pedido}">👁 Detalhes</button>
                 <button type="button" class="gp-btn gp-principal" data-confirmar="${p.id_pedido}">✔ Confirmar pagamento</button>
+                ${botaoCancelar(p)}
             </div></td>
         </tr>`;
     }).join('');
@@ -264,6 +339,94 @@ async function alterarStatusPedido(id, novoStatus, select) {
     }
 }
 
+/* ---------- Cancelamento e estorno ---------- */
+
+const modalCancelar = document.getElementById('modalCancelar');
+let pedidoParaCancelar = null;
+
+function abrirCancelar(id) {
+    const p = pedidos.find(x => Number(x.id_pedido) === Number(id));
+    if (!p) return;
+    pedidoParaCancelar = p;
+    const semCliente = !p.cpf_cliente || String(p.cpf_cliente) === '0';
+    document.getElementById('tituloCancelar').textContent = `Cancelar pedido #${p.id_pedido}`;
+    document.getElementById('textoCancelar').textContent = semCliente
+        ? 'Este pedido não tem cliente cadastrado: o cancelamento é imediato e os produtos voltam ao estoque.'
+        : `O cliente ${p.nome_cliente || ''} será avisado no site e o pedido só é cancelado quando ele aceitar. ${pagamentoConfirmado(p) ? 'Como o pagamento já foi confirmado, depois do aceite você terá 24 horas para fazer o estorno.' : ''}`;
+    document.getElementById('motivoCancelamento').value = '';
+    document.getElementById('erroCancelar').textContent = '';
+    modalCancelar.classList.add('gp-aberto');
+    modalCancelar.setAttribute('aria-hidden', 'false');
+    document.getElementById('motivoCancelamento').focus();
+}
+
+function fecharCancelar() {
+    modalCancelar.classList.remove('gp-aberto');
+    modalCancelar.setAttribute('aria-hidden', 'true');
+    pedidoParaCancelar = null;
+}
+
+async function enviarAcaoPedido(rota, metodo, corpo) {
+    const resposta = await fetch(`${URL_API}/pedido/${rota}`, {
+        method: metodo,
+        headers: { 'Content-Type': 'application/json' },
+        body: corpo ? JSON.stringify(corpo) : undefined
+    });
+    const dados = await resposta.json();
+    if (!resposta.ok || !dados.sucesso) throw new Error(dados.mensagem || 'Não foi possível concluir a ação.');
+    return dados;
+}
+
+document.getElementById('formCancelar').addEventListener('submit', async evento => {
+    evento.preventDefault();
+    const motivo = document.getElementById('motivoCancelamento').value.trim();
+    const erro = document.getElementById('erroCancelar');
+    if (motivo.length < 3) { erro.textContent = 'Informe o motivo do cancelamento.'; return; }
+    const botao = document.getElementById('btnConfirmarCancelar');
+    botao.disabled = true;
+    try {
+        const dados = await enviarAcaoPedido(`${pedidoParaCancelar.id_pedido}/solicitar-cancelamento`, 'POST', { motivo });
+        fecharCancelar();
+        mostrarMensagem(dados.mensagem, 'ok');
+        await carregarPedidos();
+    } catch (e) {
+        erro.textContent = e.message;
+    } finally {
+        botao.disabled = false;
+    }
+});
+document.getElementById('btnFecharCancelar').addEventListener('click', fecharCancelar);
+document.getElementById('btnVoltarCancelar').addEventListener('click', fecharCancelar);
+modalCancelar.addEventListener('click', e => { if (e.target === modalCancelar) fecharCancelar(); });
+
+async function registrarEstorno(id, botao) {
+    if (!confirm(`Confirmar que o estorno do pedido #${id} já foi feito ao cliente?\n\nO cliente será avisado no site para confirmar que recebeu.`)) return;
+    botao.disabled = true;
+    mostrarMensagem('');
+    try {
+        const dados = await enviarAcaoPedido(`${id}/estorno-realizado`, 'PATCH');
+        mostrarMensagem(dados.mensagem, 'ok');
+        await carregarPedidos();
+    } catch (erro) {
+        mostrarMensagem(erro.message, 'erro');
+        botao.disabled = false;
+    }
+}
+
+async function retirarCancelamento(id, botao) {
+    if (!confirm(`Retirar a solicitação de cancelamento do pedido #${id}?`)) return;
+    botao.disabled = true;
+    mostrarMensagem('');
+    try {
+        const dados = await enviarAcaoPedido(`${id}/retirar-cancelamento`, 'POST');
+        mostrarMensagem(dados.mensagem, 'ok');
+        await carregarPedidos();
+    } catch (erro) {
+        mostrarMensagem(erro.message, 'erro');
+        botao.disabled = false;
+    }
+}
+
 /* ---------- Detalhes ---------- */
 
 async function abrirDetalhes(id) {
@@ -299,6 +462,8 @@ async function abrirDetalhes(id) {
                 <div><strong>Status do pagamento:</strong> <span class="gp-selo ${confirmado ? 'gp-confirmado' : ''}">${escapeHtml(confirmado ? 'Confirmado' : (p.status_pagamento || 'Não confirmado'))}</span></div>
                 <div><strong>Status do pedido:</strong> ${confirmado ? escapeHtml(statusPedidoNormalizado(p)) : 'Não confirmado'}</div>
             </div>
+
+            ${pedidoCancelado(p) || p.cancelamento_status ? `<div class="gp-bloco"><h3>Cancelamento</h3><p>${textoSituacaoCancelamento(p.cancelamento_status === 'recusado' ? { ...p, cancelamento_status: 'aguardando_cliente' } : p).replace('Aguardando o cliente aceitar', p.cancelamento_status === 'recusado' ? 'Recusado pelo cliente' : 'Aguardando o cliente aceitar')}</p>${p.estorno_status ? `<p><strong>Estorno:</strong> ${textoEstorno(p)}</p>` : ''}</div>` : ''}
 
             <div class="gp-bloco"><h3>Produtos</h3><ul>
                 ${produtos.length ? produtos.map(i => `<li><span>${Number(i.quantidade)}× ${escapeHtml(i.nome_produto)}</span><strong>${formatarMoeda(Number(i.quantidade) * Number(i.preco_unitario))}</strong></li>`).join('') : '<li>Nenhum produto.</li>'}
@@ -388,6 +553,12 @@ tabelaCorpo.addEventListener('click', evento => {
     if (confirmar) return confirmarPagamento(confirmar.dataset.confirmar, confirmar);
     const desfazer = evento.target.closest('[data-desfazer]');
     if (desfazer) return desfazerConfirmacao(desfazer.dataset.desfazer, desfazer);
+    const cancelar = evento.target.closest('[data-cancelar]');
+    if (cancelar) return abrirCancelar(cancelar.dataset.cancelar);
+    const estorno = evento.target.closest('[data-estorno]');
+    if (estorno) return registrarEstorno(estorno.dataset.estorno, estorno);
+    const retirar = evento.target.closest('[data-retirar]');
+    if (retirar) return retirarCancelamento(retirar.dataset.retirar, retirar);
 });
 
 tabelaCorpo.addEventListener('change', evento => {
@@ -404,6 +575,6 @@ detalhesPedido.addEventListener('click', evento => {
 
 document.getElementById('btnFecharModal').addEventListener('click', fecharModal);
 modal.addEventListener('click', evento => { if (evento.target === modal) fecharModal(); });
-document.addEventListener('keydown', evento => { if (evento.key === 'Escape') fecharModal(); });
+document.addEventListener('keydown', evento => { if (evento.key === 'Escape') { fecharModal(); fecharCancelar(); } });
 
 window.addEventListener('DOMContentLoaded', carregarPedidos);

@@ -2,14 +2,17 @@
 <html lang="pt-BR">
 
 <head>
+    <script src="../../cookies/sessao.js"></script>
+    <script src="../../cookies/cookies-aviso.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login | Parigot Presentes</title>
     <link rel="stylesheet" href="login.css">
     <script src="login.js" defer></script>
+    <link rel="stylesheet" href="../../tema.css">
 </head>
 
-<body>
+<body class="tema-cliente">
     <main class="pagina-login">
         <section class="cartao-login" aria-labelledby="titulo-login">
             <a class="marca" href="../dashboard/dashboard.html" aria-label="Parigot Presentes - página inicial">
@@ -43,6 +46,11 @@
                         </button>
                     </div>
                 </div>
+
+                <label class="lembrar-email" for="lembrarEmail">
+                    <input type="checkbox" id="lembrarEmail">
+                    <span>Lembrar meu e-mail neste aparelho <small>(usa um cookie de preferências)</small></span>
+                </label>
 
                 <button type="submit" class="botao-confirmar">Entrar</button>
                 <p id="mensagemLogin" class="mensagem-login" role="status" aria-live="polite"></p>

@@ -13,7 +13,7 @@ exports.obterMinhaConta = async (req, res) => {
 
         const resultado = await query(
             `SELECT p.cpf_pessoa, p.nome_pessoa, p.data_nascimento_pessoa,
-                    p.endereco_pessoa, p.telefone_pessoa, p.email_pessoa
+                    p.telefone_pessoa, p.email_pessoa
              FROM pessoa p
              INNER JOIN cliente c ON c.pessoa_cpf_pessoa = p.cpf_pessoa
              WHERE p.cpf_pessoa = $1`,
@@ -35,7 +35,7 @@ exports.obterMinhaConta = async (req, res) => {
 exports.atualizarMinhaConta = async (req, res) => {
     try {
         const cpf = req.usuario.cpf;
-        const { nome_pessoa, data_nascimento_pessoa, endereco_pessoa, telefone_pessoa, email_pessoa, senha_atual } = req.body;
+        const { nome_pessoa, data_nascimento_pessoa, telefone_pessoa, email_pessoa, senha_atual } = req.body;
 
         if (!cpf) {
             return res.status(401).json({ sucesso: false, mensagem: 'Token sem identificação de usuário.' });
@@ -47,7 +47,6 @@ exports.atualizarMinhaConta = async (req, res) => {
 
         const nome = typeof nome_pessoa === 'string' ? formatarNome(nome_pessoa) : '';
         const email = typeof email_pessoa === 'string' ? email_pessoa.trim().toLowerCase() : '';
-        const endereco = typeof endereco_pessoa === 'string' ? endereco_pessoa.trim() : '';
         const telefone = normalizarTelefone(telefone_pessoa);
         const nascimento = data_nascimento_pessoa || null;
 
@@ -55,15 +54,15 @@ exports.atualizarMinhaConta = async (req, res) => {
             return res.status(400).json({ sucesso: false, mensagem: MENSAGEM_TELEFONE });
         }
 
-        if (!nome || !email || !endereco) {
-            return res.status(400).json({ sucesso: false, mensagem: 'Nome, e-mail, endereço e telefone são obrigatórios.' });
+        if (!nome || !email) {
+            return res.status(400).json({ sucesso: false, mensagem: 'Nome, e-mail e telefone são obrigatórios.' });
         }
 
         if (!nomeValido(nome)) {
             return res.status(400).json({ sucesso: false, mensagem: MENSAGEM_NOME });
         }
 
-        if (nome.length > 60 || endereco.length > 150 || email.length > 75) {
+        if (nome.length > 60 || email.length > 75) {
             return res.status(400).json({ sucesso: false, mensagem: 'Um ou mais campos ultrapassaram o limite permitido.' });
         }
 
@@ -104,13 +103,12 @@ exports.atualizarMinhaConta = async (req, res) => {
             `UPDATE pessoa
              SET nome_pessoa = $1,
                  data_nascimento_pessoa = $2,
-                 endereco_pessoa = $3,
-                 email_pessoa = $4,
-                 telefone_pessoa = $5
-             WHERE cpf_pessoa = $6
+                 email_pessoa = $3,
+                 telefone_pessoa = $4
+             WHERE cpf_pessoa = $5
              RETURNING cpf_pessoa, nome_pessoa, data_nascimento_pessoa,
-                       endereco_pessoa, telefone_pessoa, email_pessoa`,
-            [nome, nascimento, endereco, email, telefone, cpf]
+                       telefone_pessoa, email_pessoa`,
+            [nome, nascimento, email, telefone, cpf]
         );
 
         return res.json({

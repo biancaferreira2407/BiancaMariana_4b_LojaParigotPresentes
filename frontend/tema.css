@@ -1,0 +1,478 @@
+/* =========================================================
+   TEMA PARIGOT — paleta "orvalho" (menta · verde-água · lilás · ametista)
+   Carregado POR ÚLTIMO em todas as páginas (admin e cliente).
+   Só altera aparência (cores, bordas, sombras, tipografia),
+   nunca a estrutura/layout das telas.
+   ========================================================= */
+
+:root {
+    /* Cores-base da paleta (foto) */
+    --mint:        #c9eedc;
+    --mint-50:     #f1fbf6;
+    --mint-100:    #e0f6ec;
+    --seafoam:     #8fd3b8;
+    --seafoam-600: #5fbb9b;
+    --seafoam-700: #3f9c7d;
+    --lilac:       #cfa9f3;
+    --lilac-100:   #efe2fc;
+    --amethyst:    #b57bf5;
+    --lavender:    #d3c8f6;
+    --lavender-50: #f4f1fc;
+    --lavender-100:#e8e2f8;
+    --lavender-bg: #ece7f8;
+    --deep:        #6a55a0;
+    --deep-700:    #54427f;
+    --deep-900:    #2f2548;
+    --orchid:      #a23fa8;
+
+    /* Neutros com viés lavanda */
+    --ink:         #2f2548;
+    --ink-2:       #4d4268;
+    --ink-3:       #7a7094;
+    --line-soft:   #e2dcf1;
+    --line-strong: #cdc3e6;
+    --surface:     #ffffff;
+
+    /* Feedback */
+    --ok:          #3f9c7d;
+    --warn:        #b7791f;
+    --err:         #c0485a;
+
+    /* Furta-cor (degradês iridescentes) */
+    --furta-cor: linear-gradient(115deg, #8fd3b8 0%, #b9dff0 22%, #cfa9f3 48%, #b57bf5 72%, #8fd3b8 100%);
+    --furta-cor-suave: linear-gradient(115deg, rgba(143,211,184,.30), rgba(207,169,243,.32) 55%, rgba(181,123,245,.26));
+    --furta-profundo: linear-gradient(120deg, #54427f 0%, #6a55a0 26%, #4a9d94 62%, #3f9c7d 100%);
+
+    /* Forma e profundidade */
+    --radius-sm: 10px;
+    --radius:    16px;
+    --radius-lg: 22px;
+    --shadow-sm: 0 1px 2px rgba(47,37,72,.06), 0 2px 8px rgba(47,37,72,.05);
+    --shadow:    0 2px 4px rgba(47,37,72,.05), 0 12px 32px rgba(84,66,127,.10);
+    --shadow-lg: 0 4px 8px rgba(47,37,72,.06), 0 22px 48px rgba(84,66,127,.16);
+    --ring:      0 0 0 3px rgba(181,123,245,.28);
+
+    --font: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+
+    /* ---- Mapeamento das variáveis antigas → paleta nova ---- */
+    /* cliente */
+    --rosa: var(--deep);
+    --rosa-escuro: var(--deep-700);
+    --rosa-antigo: var(--deep);
+    --rosa-coral: var(--amethyst);
+    --rosa-claro: var(--lavender);
+    --rosa-hover: var(--deep-700);
+    --rosinha: var(--amethyst);
+    --pessego: var(--lilac);
+    --blush: var(--lilac);
+    --coral: var(--amethyst);
+    --claro: var(--lavender);
+    --creme: var(--lavender-100);
+    --suave: var(--lavender-100);
+    --creme-fundo: var(--lavender-bg);
+    --destaque-suave: var(--lavender-50);
+    --card-bg: var(--surface);
+    --fundo: var(--lavender-bg);
+    --marrom: var(--deep-900);
+    --marrom2: var(--ink-2);
+    --marrom-escuro: var(--deep-900);
+    --marrom-medio: var(--ink-2);
+    --marrom-suave: var(--ink-2);
+    --caramelo: var(--deep);
+    --texto: var(--ink-2);
+    --linha: var(--line-soft);
+    --borda: var(--line-soft);
+    --branco: var(--surface);
+    --sombra: var(--shadow);
+    --verde: var(--seafoam-700);
+    --ambar: var(--warn);
+    /* admin */
+    --fawn: var(--seafoam);
+    --wheat: var(--mint);
+    --misty: var(--lavender);
+    --salmon: var(--deep);
+    --bole: var(--deep-700);
+    --cream: var(--lavender-50);
+    --rose-light: var(--lavender-50);
+    --white: var(--surface);
+    --text: var(--ink-2);
+    --line: var(--line-soft);
+    --danger: var(--err);
+    --success: var(--seafoam-600);
+    --shadow: 0 2px 4px rgba(47,37,72,.05), 0 12px 32px rgba(84,66,127,.10);
+    --cor-primaria: var(--deep);
+    --cor-secundaria: var(--seafoam-600);
+    --cor-secundaria-hover: var(--seafoam-700);
+    --cor-fundo: var(--lavender-bg);
+    --cor-texto: var(--ink-2);
+    --cor-aviso: var(--err);
+    --cor-borda: var(--line-soft);
+    --cor-branco: var(--surface);
+    --cor-sucesso: var(--seafoam-600);
+    --cor-sucesso-hover: var(--seafoam-700);
+    --ntf-salmon: var(--deep);
+    --ntf-marrom: var(--deep-900);
+    --ntf-ink: var(--ink-2);
+    --ntf-ink-soft: var(--ink-3);
+    --ntf-line: var(--line-soft);
+    --ntf-misty: var(--lavender);
+    --ntf-wheat: var(--mint);
+    --ntf-cream: var(--lavender-50);
+    --ink-soft: var(--ink-3);
+}
+
+/* ---------- Animação furta-cor ---------- */
+@keyframes furta-cor-move {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+}
+
+/* ---------- Base ---------- */
+html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
+body {
+    font-family: var(--font) !important;
+    color: var(--ink-2) !important;
+    background-color: var(--lavender-bg) !important;
+    background-image:
+        radial-gradient(1000px 600px at 0% -6%,  rgba(143,211,184,.62), transparent 62%),
+        radial-gradient(820px 520px at 100% 0%, rgba(207,169,243,.36), transparent 60%),
+        radial-gradient(900px 560px at 100% 105%, rgba(143,211,184,.45), transparent 62%),
+        radial-gradient(700px 480px at 45% 108%, rgba(181,123,245,.16), transparent 60%) !important;
+    background-attachment: fixed !important;
+    line-height: 1.55;
+}
+
+h1, h2, h3, h4 { letter-spacing: -.01em; }
+a { color: var(--deep); }
+::selection { background: var(--lilac); color: var(--deep-900); }
+
+:focus-visible { outline: 2px solid var(--amethyst); outline-offset: 2px; }
+
+/* Scrollbar discreta */
+* { scrollbar-width: thin; scrollbar-color: var(--lilac) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--lilac); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+
+/* =========================================================
+   ADMIN
+   ========================================================= */
+
+/* Cabeçalho padrão de TODAS as telas CRUD (igual ao de Produtos) */
+header:not([class]) {
+    position: relative;
+    width: 100%;
+    flex-shrink: 0;
+    padding: 2rem 1.25rem !important;
+    text-align: center;
+    overflow: hidden;
+    background: var(--furta-profundo) !important;
+    background-size: 220% 220% !important;
+    animation: furta-cor-move 18s ease-in-out infinite;
+    border-bottom: 1px solid rgba(255,255,255,.25);
+    box-shadow: 0 10px 30px rgba(84,66,127,.22) !important;
+}
+header:not([class]) h1 { margin: 0 0 .5rem; color: #fff !important; font-size: clamp(1.55rem, 3vw, 2.2rem); font-weight: 700; text-shadow: 0 2px 12px rgba(47,37,72,.28); }
+header:not([class]) p  { margin: 0; color: rgba(255,255,255,.92) !important; font-size: .92rem; }
+.btn-voltar-menu {
+    position: absolute; top: 1.25rem; left: 1.25rem; z-index: 2;
+    display: inline-flex; align-items: center; justify-content: center;
+    margin: 0; padding: .65rem 1rem; border-radius: var(--radius-sm);
+    font-family: var(--font); font-weight: 600; font-size: .9rem; line-height: 1.3; text-decoration: none;
+    background: rgba(255,255,255,.18) !important; border: 1px solid rgba(255,255,255,.6) !important; color: #fff !important;
+    box-shadow: none !important; backdrop-filter: blur(6px);
+}
+.btn-voltar-menu:hover { background: rgba(255,255,255,.32) !important; transform: translateY(-1px); }
+@media (max-width: 700px) { .btn-voltar-menu { position: static; margin-bottom: 1rem; } }
+
+/* Rodapé */
+footer:not([class]) {
+    background: var(--furta-profundo) !important;
+    background-size: 220% 220% !important;
+    animation: furta-cor-move 22s ease-in-out infinite;
+    border-top: 0 !important;
+    color: rgba(255,255,255,.92) !important;
+}
+
+/* Cartões / painéis */
+.conteudo-principal, .form-section, .list-section, .acoes-section,
+.lista-produto, .lista-cargos, .lista-unidades, .lista-filmes,
+.table-container, .message-container, .dados-pedido, .resumo-pagamento, .detalhes-pedido {
+    background: rgba(255,255,255,.92) !important;
+    border: 1px solid var(--line-soft) !important;
+    border-radius: var(--radius-lg) !important;
+    box-shadow: var(--shadow) !important;
+    backdrop-filter: blur(6px);
+}
+.modal-content {
+    background: #fff !important;
+    border: 1px solid var(--line-soft) !important;
+    border-radius: var(--radius-lg) !important;
+    box-shadow: var(--shadow-lg) !important;
+}
+.modal-header { background: var(--furta-cor-suave) !important; color: var(--deep-900) !important; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+
+/* Títulos de seção com filete furta-cor */
+.form-esquerda h2:after, .form-section h2:after, .list-section h2:after,
+.lista-produto h3:after, .lista-cargos h3:after, .lista-unidades h3:after, .lista-filmes h3:after {
+    height: 3px !important;
+    border-radius: 3px;
+    background: var(--furta-cor) !important;
+    background-size: 200% 100% !important;
+    animation: furta-cor-move 10s ease-in-out infinite;
+}
+
+/* Formulários (só admin: telas do cliente têm estilo próprio) */
+:where(body:not(.tema-cliente)) label { color: var(--deep-700) !important; font-weight: 600; font-size: .88rem; }
+:where(body:not(.tema-cliente)) input,
+:where(body:not(.tema-cliente)) select,
+:where(body:not(.tema-cliente)) textarea {
+    font-family: var(--font);
+    background: #fff !important;
+    color: var(--ink) !important;
+    border: 1px solid var(--line-strong) !important;
+    border-radius: var(--radius-sm) !important;
+    transition: border-color .15s, box-shadow .15s;
+}
+:where(body:not(.tema-cliente)) input::placeholder,
+:where(body:not(.tema-cliente)) textarea::placeholder { color: #a79fbf; }
+:where(body:not(.tema-cliente)) input:hover,
+:where(body:not(.tema-cliente)) select:hover,
+:where(body:not(.tema-cliente)) textarea:hover { border-color: var(--lilac) !important; }
+:where(body:not(.tema-cliente)) input:focus,
+:where(body:not(.tema-cliente)) select:focus,
+:where(body:not(.tema-cliente)) textarea:focus {
+    border-color: var(--amethyst) !important;
+    box-shadow: var(--ring) !important;
+    outline: none !important;
+}
+:where(body:not(.tema-cliente)) input:disabled,
+:where(body:not(.tema-cliente)) select:disabled { background: var(--lavender-50) !important; color: var(--ink-3) !important; }
+
+/* Botões */
+:where(body:not(.tema-cliente)) button,
+:where(body:not(.tema-cliente)) input[type="button"],
+:where(body:not(.tema-cliente)) input[type="submit"] {
+    font-family: var(--font);
+    border-radius: var(--radius-sm);
+    background: var(--deep);
+    color: #fff;
+    box-shadow: 0 6px 14px rgba(106,85,160,.22);
+    transition: transform .18s, box-shadow .18s, background .18s;
+}
+:where(body:not(.tema-cliente)) button:hover,
+:where(body:not(.tema-cliente)) input[type="button"]:hover,
+:where(body:not(.tema-cliente)) input[type="submit"]:hover {
+    background: var(--deep-700);
+    box-shadow: 0 10px 20px rgba(106,85,160,.30);
+}
+:where(body:not(.tema-cliente)) button:active { transform: translateY(0) scale(.99); }
+
+.btn-primary, .btn-save, .btn-visualizar, .adicionar-produto {
+    background: var(--furta-profundo) !important;
+    background-size: 200% 200% !important;
+    border: 0 !important;
+    color: #fff !important;
+}
+.btn-primary:hover, .btn-save:hover, .btn-visualizar:hover, .adicionar-produto:hover {
+    animation: furta-cor-move 3s ease-in-out infinite;
+    background: var(--furta-profundo) !important;
+    background-size: 200% 200% !important;
+}
+.btn-secondary, .btn-cancel {
+    background: var(--mint-100) !important;
+    color: var(--deep-700) !important;
+    border: 1px solid var(--seafoam) !important;
+    box-shadow: none !important;
+}
+.btn-secondary:hover, .btn-cancel:hover {
+    background: var(--mint) !important;
+    border-color: var(--seafoam) !important;
+}
+.btn-danger, .btn-remover-produto {
+    background: #fff !important;
+    color: var(--err) !important;
+    border: 1px solid #efc3cb !important;
+    box-shadow: none !important;
+}
+.btn-danger:hover, .btn-remover-produto:hover { background: var(--err) !important; color: #fff !important; }
+
+div.adicionar-produto .form-group > label { color: #fff !important; }
+
+
+/* Tabelas */
+table { border-collapse: separate !important; border-spacing: 0; }
+table thead th, th {
+    background: linear-gradient(180deg, var(--mint-100), var(--lavender-100)) !important;
+    color: var(--deep-700) !important;
+    font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 700;
+    border-bottom: 2px solid var(--seafoam) !important;
+}
+table tbody tr:nth-child(even) { background: var(--lavender-50) !important; }
+table tbody tr:hover { background: var(--mint-50) !important; }
+td { border-color: var(--line-soft) !important; color: var(--ink-2); }
+
+/* Mensagens */
+.success { background: var(--mint-50) !important; color: #2f7a60 !important; border: 1px solid var(--mint) !important; border-left: 4px solid var(--seafoam-600) !important; border-radius: var(--radius-sm); }
+.error   { background: #fff3f5 !important; color: #a03447 !important; border: 1px solid #f1c9d0 !important; border-left: 4px solid var(--err) !important; border-radius: var(--radius-sm); }
+.message { background: var(--lavender-50) !important; color: var(--ink-2) !important; border: 1px solid var(--line-soft) !important; border-radius: var(--radius-sm); }
+
+.resumo-total, .total-pedido { background: var(--mint-100) !important; color: var(--deep-900) !important; border-radius: var(--radius-sm); }
+.linha-id { background: var(--mint-50) !important; border-color: var(--mint) !important; }
+
+/* ---------- Menu principal do admin ---------- */
+div.header-loja, .header-loja {
+    background: transparent !important;
+    box-shadow: 0 12px 32px rgba(84,66,127,.16) !important;
+}
+.txt {
+    background: var(--furta-profundo) !important;
+    background-size: 220% 220% !important;
+    animation: furta-cor-move 20s ease-in-out infinite;
+    color: #fff !important;
+    letter-spacing: .02em;
+}
+.txt button { border-color: rgba(255,255,255,.6) !important; background: rgba(255,255,255,.1) !important; box-shadow: none !important; }
+.txt button:hover { background: rgba(255,255,255,.22) !important; }
+
+.card-menu {
+    background: rgba(255,255,255,.9) !important;
+    border: 1px solid var(--line-soft) !important;
+    border-radius: var(--radius-lg) !important;
+    box-shadow: var(--shadow) !important;
+    backdrop-filter: blur(6px);
+    transition: transform .22s, box-shadow .22s, border-color .22s;
+}
+.card-menu::after {
+    background: var(--furta-cor) !important;
+    background-size: 220% 100% !important;
+    animation: furta-cor-move 9s ease-in-out infinite;
+}
+.card-menu:hover { transform: translateY(-5px); border-color: var(--lilac) !important; box-shadow: var(--shadow-lg) !important; }
+.card-icon { background: var(--furta-cor-suave) !important; border: 1px solid rgba(255,255,255,.8); box-shadow: inset 0 1px 0 rgba(255,255,255,.9); }
+.card-menu h2 { color: var(--deep-900) !important; }
+.card-menu p  { color: var(--ink-3) !important; }
+.submenu-pedidos a { background: var(--lavender-50) !important; border: 1px solid var(--line-soft) !important; color: var(--deep-700) !important; border-radius: var(--radius-sm); }
+.submenu-pedidos a:hover { background: var(--mint-100) !important; border-color: var(--seafoam) !important; }
+
+/* =========================================================
+   CLIENTE
+   ========================================================= */
+
+.lista-categorias, .painel-conta, .painel-contato {
+    background: rgba(255,255,255,.97) !important;
+    border: 1px solid var(--line-soft) !important;
+    border-radius: var(--radius) !important;
+    box-shadow: var(--shadow-lg) !important;
+}
+.opcoes-categorias button { border-radius: var(--radius) !important; border-color: var(--line-soft) !important; background: #fff !important; box-shadow: none; color: var(--deep-700) !important; }
+.opcoes-categorias button:hover { background: var(--mint-50) !important; border-color: var(--seafoam) !important; }
+.opcoes-categorias button.categoria-ativa { background: var(--furta-cor-suave) !important; border-color: var(--amethyst) !important; color: var(--deep-900) !important; }
+
+/* Hero / boas-vindas */
+.boas-vindas {
+    position: relative; overflow: hidden;
+    border: 1px solid rgba(255,255,255,.7) !important;
+    border-radius: var(--radius-lg) !important;
+    background:
+        radial-gradient(520px 260px at 10% 0%, rgba(143,211,184,.55), transparent 65%),
+        radial-gradient(520px 300px at 100% 100%, rgba(181,123,245,.38), transparent 65%),
+        linear-gradient(115deg, #eaf8f1 0%, #efe6fb 55%, #e1d6f6 100%) !important;
+    box-shadow: var(--shadow);
+}
+.boas-vindas::after { /* gotas de orvalho decorativas */
+    content: ""; position: absolute; right: -40px; top: -40px; width: 220px; height: 220px; border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, rgba(255,255,255,.9), rgba(255,255,255,.15) 38%, transparent 62%);
+    pointer-events: none;
+}
+.boas-vindas .chamada { color: var(--seafoam-700) !important; }
+.boas-vindas h1 span { background: var(--furta-profundo); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+
+/* Cards de produto */
+.card-produto {
+    border: 1px solid var(--line-soft) !important;
+    border-radius: var(--radius) !important;
+    background: #fff !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+.card-produto:hover { border-color: var(--lilac) !important; box-shadow: var(--shadow-lg) !important; transform: translateY(-5px); }
+.imagem-card, .imagem-detalhe { background: var(--furta-cor-suave) !important; }
+.preco-card, .preco-detalhe { color: var(--deep) !important; font-weight: 700; }
+.selo-esgotado { background: var(--ink-3) !important; }
+
+/* Modal de produto */
+.fundo-modal { background: rgba(47,37,72,.55) !important; backdrop-filter: blur(5px); }
+.janela-produto, .janela-sobre-loja { border-radius: var(--radius-lg) !important; box-shadow: var(--shadow-lg) !important; }
+.adicionar-carrinho, .seletor-quantidade button {
+    background: var(--furta-profundo) !important;
+    background-size: 200% 200% !important;
+    color: #fff !important;
+    border: 0 !important;
+}
+.adicionar-carrinho:hover { animation: furta-cor-move 3s ease-in-out infinite; }
+.categoria-detalhe { background: var(--mint-100) !important; color: var(--seafoam-700) !important; border-radius: 999px; }
+.botao-avaliar { border-color: var(--deep) !important; color: var(--deep) !important; }
+.botao-avaliar:hover { background: var(--deep) !important; color: #fff !important; }
+.form-avaliacao { background: var(--lavender-50) !important; border-color: var(--line-soft) !important; }
+
+/* Telas de fluxo do cliente (login, cadastro, carrinho, pagamento, conta…) */
+.painel, .resumo, .caixa, .cartao, .card, .login-card, .cadastro-card, .container-login, .container-cadastro {
+    border-radius: var(--radius-lg);
+}
+.painel, .resumo {
+    background: rgba(255,255,255,.94) !important;
+    border: 1px solid var(--line-soft) !important;
+    box-shadow: var(--shadow) !important;
+}
+.cabecalho, .cabecalho-carrinho, .cabecalho-conta { background: rgba(255,255,255,.9) !important; backdrop-filter: blur(10px); border-bottom: 1px solid var(--line-soft) !important; }
+.sobretitulo { color: var(--seafoam-700) !important; }
+.botao-continuar {
+    background: var(--furta-profundo) !important;
+    background-size: 200% 200% !important;
+    border-radius: var(--radius-sm) !important;
+    box-shadow: 0 8px 18px rgba(106,85,160,.26);
+}
+.botao-continuar:hover:not(:disabled) { animation: furta-cor-move 3s ease-in-out infinite; }
+.botao-secundario { border-color: var(--line-strong) !important; color: var(--deep-700) !important; border-radius: var(--radius-sm) !important; }
+.botao-secundario:hover { background: var(--mint-50) !important; border-color: var(--seafoam) !important; }
+.linha.total strong { color: var(--deep) !important; }
+.rodape, .rodape-carrinho { background: rgba(255,255,255,.85) !important; border-top: 1px solid var(--line-soft) !important; color: var(--ink-3) !important; }
+
+/* Mobile: reduz sombras e blur */
+@media (max-width: 700px) {
+    .conteudo-principal, .form-section, .list-section { border-radius: var(--radius) !important; }
+    body { background-attachment: scroll !important; }
+}
+
+/* Respiro entre o cabeçalho padrão e o conteúdo (Novo Pedido) */
+.grade-checkout-admin { margin-top: 2rem !important; }
+
+/* =========================================================
+   Botões "Voltar": só uma setinha (padrão de sites profissionais)
+   O texto fica em aria-label/title (acessibilidade e dica ao passar o mouse)
+   ========================================================= */
+.seta-voltar { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .18s ease; }
+[data-voltar] {
+    display: inline-flex !important; align-items: center; justify-content: center;
+    width: 42px; height: 42px; min-width: 42px !important; min-height: 42px !important;
+    padding: 0 !important; margin: 0;
+    border-radius: 50% !important;
+    font-size: 0 !important; line-height: 0; text-decoration: none !important; white-space: nowrap;
+}
+[data-voltar]:hover .seta-voltar { transform: translateX(-3px); }
+/* links de navegação do cliente: círculo branco com borda suave */
+a[data-voltar]:not(.btn-voltar-menu) {
+    color: var(--deep-700) !important; background: #fff !important;
+    border: 1px solid var(--line-strong) !important; box-shadow: var(--shadow-sm);
+    transition: background .18s, border-color .18s, box-shadow .18s;
+}
+a[data-voltar]:not(.btn-voltar-menu):hover { background: var(--mint-100) !important; border-color: var(--seafoam) !important; box-shadow: var(--shadow); }
+/* botões de ação (modais/formulários): mesmo tamanho, cores da própria tela */
+button[data-voltar] { margin-top: 0; }
+/* admin: sobre o cabeçalho colorido */
+.btn-voltar-menu[data-voltar] { top: 1.1rem; left: 1.25rem; }
+@media (max-width: 700px) { .btn-voltar-menu[data-voltar] { position: absolute; top: .9rem; left: .9rem; margin: 0; } }

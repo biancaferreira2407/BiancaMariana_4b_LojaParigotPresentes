@@ -2,19 +2,37 @@
 <html lang="pt-BR">
 
 <head>
+    <script src="../../cookies/sessao.js"></script>
     <script src="../auth-admin.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Parigot Presentes | Menu Principal</title>
     <link rel="stylesheet" href="menu.css">
     <link rel="stylesheet" href="../tema-loja.css">
+    <link rel="stylesheet" href="../../tema.css">
 </head>
 
 <body>
-    <!-- Cabeçalho da loja -->
-    <div class="header-loja">
-        <img src="../../../imagens/header.png" alt="Parigot Presentes - Mais que presentes, são momentos especiais!">
-    </div>
+    <!-- Cabeçalho do admin: nome da loja à esquerda; notificações e conta à direita -->
+    <header class="cabecalho-admin">
+        <a class="marca-admin" href="menu.html" aria-label="Parigot Presentes - menu principal">Parigot Presentes</a>
+
+        <div class="acoes-admin">
+            <div id="slotNotificacoes"></div>
+            <div class="menu-conta-admin">
+                <button type="button" class="botao-conta-admin" id="btnContaAdmin" aria-label="Minha conta" title="Minha conta"
+                    aria-haspopup="true" aria-expanded="false" aria-controls="painelContaAdmin">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M5 21v-2a7 7 0 0 1 14 0v2" /></svg>
+                </button>
+                <div class="painel-conta-admin" id="painelContaAdmin" hidden>
+                    <span class="nome-conta-admin" id="nomeContaAdmin">Funcionário</span>
+                    <button type="button" id="btnTrocarPerfil" hidden>Entrar como cliente</button>
+                    <button type="button" id="btnSair">Sair da conta</button>
+                </div>
+            </div>
+        </div>
+    </header>
 
     <p class="txt">
         Selecione o módulo que deseja gerenciar
@@ -24,69 +42,79 @@
         Seu cargo ainda não tem acesso a nenhum módulo. Fale com o gerente para liberar.
     </p>
 
-    <p class="txt"><button type="button" id="btnSair" style="cursor:pointer;background:none;border:1px solid currentColor;border-radius:8px;padding:6px 14px;color:inherit;font:inherit">Sair</button></p>
-
     <!-- Conteúdo Principal -->
     <main class="container-master">
         <div class="menu-grid">
             <a href="../produto/produto.html" class="card-menu" data-modulo="produtos">
-                <div class="card-icon">📦</div>
+                <div class="card-icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></div>
                 <h2>Produtos</h2>
                 <p>Cadastrar, alterar, consultar e excluir produtos do estoque.</p>
             </a>
 
+            <a href="../estoque/estoque.html" class="card-menu" data-modulo="estoque">
+                <div class="card-icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M10 7h4M10 17h4"/></svg></div>
+                <h2>Controle de Estoque</h2>
+                <p>Ver quantidades, registrar entradas e saídas e acompanhar o histórico.</p>
+            </a>
+
             <div class="pedido-menu" data-modulo="pedidos">
                 <button type="button" class="card-menu pedido-botao" id="btnPedidos">
-                    <div class="card-icon">🛒</div>
+                    <div class="card-icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 11a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></div>
                     <h2>Pedidos</h2>
                     <p>Gerenciar pedidos e vendas da loja.</p>
                     <span class="seta-pedido">▼</span>
                 </button>
 
                 <div class="submenu-pedidos" id="submenuPedidos">
-                    <a href="../pedido/novoPedido/novoPedido.html">🛍️ Novo pedido</a>
-                    <a href="../pedido/pedidosRealizados/pedidosRealizados.html">📋 Pedidos realizados</a>
-                    <a href="../pedido/gerenciarPedidos/gerenciarPedidos.html">✅ Gerenciar pedidos</a>
+                    <a href="../pedido/novoPedido/novoPedido.html"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Novo pedido</span></a>
+                    <a href="../pedido/pedidosRealizados/pedidosRealizados.html"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg><span>Pedidos realizados</span></a>
+                    <a href="../pedido/gerenciarPedidos/gerenciarPedidos.html"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><span>Gerenciar pedidos</span></a>
                 </div>
             </div>
 
             <a href="../devolucao/devolucao.html" class="card-menu" data-modulo="devolucoes">
-                <div class="card-icon">↩️</div>
+                <div class="card-icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></div>
                 <h2>Devoluções</h2>
                 <p>Registrar e consultar devoluções de pedidos.</p>
             </a>
 
             <a href="../cargo/cargo.html" class="card-menu" data-modulo="cargos">
-                <div class="card-icon">👔</div>
+                <div class="card-icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg></div>
                 <h2>Cargos</h2>
                 <p>Gerenciar cargos disponíveis no sistema.</p>
             </a>
              <a href="../unidade_medida/unidade_medida.html" class="card-menu" data-modulo="unidade_medida">
-                <div class="card-icon">📏</div>
+                <div class="card-icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 14-14 4 4L7 21l-4-4Z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg></div>
                 <h2>Unidades de Medida</h2>
                 <p>Gerenciar unidades de medida utilizadas no sistema.</p>
             </a>
 
              <a href="../pessoa/pessoa.html" class="card-menu" data-modulo="pessoas">
-                <div class="card-icon">👥</div>
+                <div class="card-icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg></div>
                 <h2>Pessoas</h2>
                 <p>Gerenciar informações das pessoas cadastradas no sistema.</p>
             </a>
 
             <a href="../categoria/categoria.html" class="card-menu" data-modulo="categorias">
-                <div class="card-icon">🏷️</div>
+                <div class="card-icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></div>
                 <h2>Categorias</h2>
                 <p>Gerenciar categorias dos produtos.</p>
             </a>
 
+            <a href="../promocao/promocao.html" class="card-menu" data-modulo="promocoes">
+                <div class="card-icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4 .2 1.2.8 2 1.6 2.4C10.2 8.4 10.8 5.5 12 3Z"/></svg></div>
+                <h2>Promoções</h2>
+                <p>Criar descontos por período para os produtos.</p>
+            </a>
+
             <a href="../relatorios/relatorios.html" class="card-menu" data-modulo="pedidos">
-                <div class="card-icon">📊</div>
+                <div class="card-icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
                 <h2>Histórico e avaliações</h2>
                 <p>Consultar movimentações, ranking de vendas e comentários dos clientes.</p>
             </a>
 
             <a href="../forma_pagamento/forma_pagamento.html" class="card-menu" data-modulo="formas_pagamento">
-                <div class="card-icon">🪙</div>
+                <div class="card-icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.4 0-2.5.7-2.5 1.8 0 2.6 5 1.2 5 3.8 0 1.1-1.1 1.9-2.5 1.9-1.1 0-2.1-.5-2.6-1.4M12 6.5V8m0 8v1.5"/></svg></div>
                 <h2>Formas de Pagamento</h2>
                 <p>Gerenciar formas de pagamento cadastradas no sistema.</p>
             </a>
@@ -100,6 +128,7 @@
          <p>NOME: Bianca Mariana Reis Ferreira  TURMA:M32 ANO: 2026</p>
     </footer>
 
+    <script src="../../trocar-perfil.js"></script>
     <script src="menu.js"></script>
     <script src="../notificacoes.js"></script>
 </body>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <script src="../../cookies/sessao.js"></script>
+    <script src="../auth-admin.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD Promoção</title>
+    <link rel="stylesheet" href="../tema-crud.css">
+    <link rel="stylesheet" href="./promocao.css">
+    <link rel="stylesheet" href="../../tema.css">
+</head>
+
+<body onload="listar()">
+    <header>
+        <a href="../menu/menu.html" class="btn-voltar-menu" aria-label="Voltar ao Menu" title="Voltar ao Menu" data-voltar><svg class="seta-voltar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></a>
+
+        <h1>Cadastro de Promoção</h1>
+        <p>Defina descontos para produtos por período. Eles aparecem na seção Promoções da loja.</p>
+    </header>
+
+    <main class="container-master">
+        <div class="conteudo-principal">
+            <section class="form-esquerda">
+                <h2>Dados da Promoção</h2>
+
+                <label for="inputId_promocao">ID da Promoção</label>
+                <div class="linha-id">
+                    <input type="text" id="inputId_promocao" maxlength="10" placeholder="Ex: 1">
+                    <input type="button" value="Procure" id="btProcure" onclick="procure()">
+                    <input type="button" value="Inserir" id="btInserir" onclick="inserir()" style="display:none;">
+                    <input type="button" value="Alterar" id="btAlterar" onclick="alterar()" style="display:none;">
+                    <input type="button" value="Excluir" id="btExcluir" onclick="excluir()" style="display:none;">
+                </div>
+
+                <label for="inputNome_promocao">Nome da Promoção</label>
+                <input type="text" id="inputNome_promocao" maxlength="60" placeholder="Ex: Semana do Dia das Mães">
+
+                <label for="inputDescricao_promocao">Descrição (opcional)</label>
+                <input type="text" id="inputDescricao_promocao" maxlength="200" placeholder="Ex: Descontos em itens de decoração">
+
+                <div class="linha-tripla">
+                    <div>
+                        <label for="inputDesconto">Desconto (%)</label>
+                        <input type="number" id="inputDesconto" min="0.01" max="90" step="0.01" placeholder="Ex: 15">
+                    </div>
+                    <div>
+                        <label for="inputData_inicio">Início</label>
+                        <input type="date" id="inputData_inicio">
+                    </div>
+                    <div>
+                        <label for="inputData_fim">Fim</label>
+                        <input type="date" id="inputData_fim">
+                    </div>
+                </div>
+
+                <label class="linha-check">
+                    <input type="checkbox" id="inputAtiva" checked>
+                    <span>Promoção ativa (desmarque para pausar sem excluir)</span>
+                </label>
+
+                <label for="buscaProduto">Produtos em promoção</label>
+                <input type="text" id="buscaProduto" placeholder="Pesquisar produto..." autocomplete="off">
+                <div class="lista-produtos-promocao" id="listaProdutosPromocao">Carregando produtos...</div>
+                <small class="dica-promocao" id="contadorProdutos">0 produto(s) selecionado(s)</small>
+
+                <div id="divAviso">Informe o ID e clique em Procure</div>
+
+                <div class="botoes-acao">
+                    <input type="button" value="Salvar" id="btSalvar" onclick="salvar()" style="display:none;">
+                    <input type="button" value="Cancelar" id="btCancelar" onclick="cancelarOperacao()" style="display:none;">
+                </div>
+            </section>
+        </div>
+
+        <section class="lista-categorias">
+            <h3>Promoções Cadastradas</h3>
+            <div id="outputSaida">Carregando...</div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Sistema CRUD Promoção. Todos os direitos reservados.</p><br>
+        <p>NOME: Bianca Mariana Reis Ferreira  TURMA:M32 ANO: 2026</p>
+    </footer>
+
+    <script src="./promocao.js"></script>
+</body>
+
+</html>

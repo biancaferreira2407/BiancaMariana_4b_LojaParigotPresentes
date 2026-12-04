@@ -1,0 +1,17 @@
+.linha-tripla { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.linha-tripla input { width: 100%; box-sizing: border-box; }
+.linha-check { display: flex; align-items: center; gap: 10px; margin: 12px 0; font-weight: 500; }
+.linha-check input { width: auto; }
+.lista-produtos-promocao { max-height: 240px; overflow-y: auto; border: 1px solid #d2c9e2; border-radius: 8px; padding: 6px; background: #fff; }
+.item-produto-promocao { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+.item-produto-promocao:hover { background: #f3eff9; }
+.item-produto-promocao input { width: auto; }
+.item-produto-promocao small { margin-left: auto; color: #736a89; }
+.dica-promocao { display: block; margin: 6px 0 10px; color: #736a89; font-size: 12px; }
+.promo-linha { display: grid; gap: 4px; padding: 10px 0; border-bottom: 1px solid #e1daee; }
+.selo-promo { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-left: 6px; color: #fff; }
+.selo-promo.vigente { background: #4f7a4f; }
+.selo-promo.agendada { background: #b98a2f; }
+.selo-promo.encerrada { background: #736a89; }
+.selo-promo.inativa { background: #b0443c; }
+@media (max-width: 560px) { .linha-tripla { grid-template-columns: 1fr; } }

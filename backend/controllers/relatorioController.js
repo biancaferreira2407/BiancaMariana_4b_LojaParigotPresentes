@@ -23,10 +23,13 @@ exports.rankingProdutos = async (req, res) => {
         const resultado = await query(
             `SELECT pr.id_produto, pr.nome_produto,
                     COALESCE(SUM(pp.quantidade) FILTER (WHERE LOWER(COALESCE(pg.status_pagamento, pe.status_pagamento, '')) = 'confirmado'
+                        AND LOWER(COALESCE(pe.status_pedido, '')) <> 'cancelado'
                         AND NOT EXISTS (SELECT 1 FROM public.devolucoes d WHERE d.pedido_id_pedido = pe.id_pedido)), 0)::integer AS quantidade_vendida,
                     COUNT(DISTINCT pe.id_pedido) FILTER (WHERE LOWER(COALESCE(pg.status_pagamento, pe.status_pagamento, '')) = 'confirmado'
+                        AND LOWER(COALESCE(pe.status_pedido, '')) <> 'cancelado'
                         AND NOT EXISTS (SELECT 1 FROM public.devolucoes d WHERE d.pedido_id_pedido = pe.id_pedido))::integer AS quantidade_pedidos,
                     COALESCE(SUM(pp.quantidade * pp.preco_unitario) FILTER (WHERE LOWER(COALESCE(pg.status_pagamento, pe.status_pagamento, '')) = 'confirmado'
+                        AND LOWER(COALESCE(pe.status_pedido, '')) <> 'cancelado'
                         AND NOT EXISTS (SELECT 1 FROM public.devolucoes d WHERE d.pedido_id_pedido = pe.id_pedido)), 0)::numeric(12,2) AS total_vendido
                FROM public.produto pr
                LEFT JOIN public.pedido_has_produto pp ON pp.produto_id_produto = pr.id_produto

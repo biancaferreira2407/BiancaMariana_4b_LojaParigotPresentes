@@ -212,7 +212,7 @@ function formatarNomeModulo(nome) {
         pedidos: 'Pedidos', cargos: 'Cargos', pessoas: 'Pessoas', clientes: 'Clientes',
         funcionarios: 'Funcionários', formas_pagamento: 'Formas de Pagamento',
         categorias: 'Categorias', unidade_medida: 'Unidades de Medida',
-        produtos: 'Produtos', devolucoes: 'Devoluções'
+        produtos: 'Produtos', devolucoes: 'Devoluções', estoque: 'Controle de Estoque'
     };
     return nomes[nome] || nome;
 }

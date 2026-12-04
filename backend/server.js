@@ -23,11 +23,19 @@ const notificacaoController = require('./controllers/notificacaoController');
 const registrarMovimentacao = require('./middlewares/registrarMovimentacao');
 const relatorioRoutes = require('./routes/relatorioRoutes');
 const comentarioRoutes = require('./routes/comentarioRoutes');
+const estoqueRoutes = require('./routes/estoqueRoutes');
+const enderecoRoutes = require('./routes/enderecoRoutes');
+const promocaoRoutes = require('./routes/promocaoRoutes');
+const enderecoController = require('./controllers/enderecoController');
+const estoqueController = require('./controllers/estoqueController');
+const pedidoAcoesController = require('./controllers/pedidoAcoesController');
 
 
 const app = express();
 
-app.use(cors());
+// credentials: true permite que o navegador envie/receba o cookie de sessão nas chamadas à API
+// (o frontend usa credentials: 'include'). origin: true devolve a própria origem da requisição.
+app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 app.use(registrarMovimentacao);
 
@@ -68,6 +76,9 @@ app.use('/pedido', pedidoRoutes);
 app.use('/notificacao', notificacaoRoutes);
 app.use('/relatorios', relatorioRoutes);
 app.use('/comentario', comentarioRoutes);
+app.use('/estoque', estoqueRoutes);
+app.use('/endereco', enderecoRoutes);
+app.use('/promocao', promocaoRoutes);
 
 app.use('/devolucao', devolucaoRoutes);
 
@@ -98,10 +109,53 @@ app.listen(PORT, async () => {
         } catch (erroTabela) {
             console.error(`⚠️  Não foi possível preparar as tabelas de histórico/comentários: ${erroTabela.message}`);
         }
+        try {
+            await require('./utils/produtoMidia').garantirEstrutura();
+        } catch (erroMidia) {
+            console.error(`⚠️  Não foi possível preparar imagens dos produtos: ${erroMidia.message}`);
+        }
+        try {
+            await require('./utils/promocao').garantirEstrutura();
+        } catch (erroPromocao) {
+            console.error(`⚠️  Não foi possível preparar as promoções: ${erroPromocao.message}`);
+        }
+        try {
+            await enderecoController.garantirEstrutura();
+        } catch (erroEndereco) {
+            console.error(`⚠️  Não foi possível preparar a tabela de endereços: ${erroEndereco.message}`);
+        }
+        try {
+            await require('./controllers/cadastroController').garantirTabela();
+        } catch (erroCadastro) {
+            console.error(`⚠️  Não foi possível preparar a confirmação de cadastro: ${erroCadastro.message}`);
+        }
+        try {
+            await pedidoAcoesController.garantirEstrutura();
+        } catch (erroPedidos) {
+            console.error(`⚠️  Não foi possível preparar o cancelamento/estorno de pedidos: ${erroPedidos.message}`);
+        }
+        try {
+            await estoqueController.garantirEstrutura();
+        } catch (erroEstoque) {
+            console.error(`⚠️  Não foi possível preparar o controle de estoque: ${erroEstoque.message}`);
+        }
+        try {
+            await require('./controllers/recuperacaoSenhaController').garantirTabela();
+        } catch (erroRecuperacao) {
+            console.error(`⚠️  Não foi possível preparar a recuperação de senha: ${erroRecuperacao.message}`);
+        }
+        try {
+            await require('./utils/diagnostico').executar();
+        } catch (erroDiagnostico) {
+            console.error(`⚠️  Não foi possível concluir a verificação do ambiente: ${erroDiagnostico.message}`);
+        }
     } catch (error) {
         console.error(`❌ FALHA NA CONEXÃO COM O BANCO DE DADOS:`);
-        console.error(`   Motivo: ${error.message}`);
-        console.error(`👉 Ajuste o arquivo .env com a senha correta do seu PostgreSQL.`);
+        console.error(`   Motivo: ${error.message || error.code || error}`);
+        if (error.code === '28P01') console.error(`👉 Usuário/senha do PostgreSQL incorretos: ajuste DB_USER e DB_PASSWORD em backend/.env.`);
+        else if (error.code === '3D000') console.error(`👉 O banco "${process.env.DB_NAME}" não existe: crie-o no PostgreSQL e rode documentacao/DW_proj_4bim.sql nele (ou ajuste DB_NAME em backend/.env).`);
+        else if (error.code === 'ECONNREFUSED') console.error(`👉 O PostgreSQL não está rodando em ${process.env.DB_HOST}:${process.env.DB_PORT}. Inicie o serviço do PostgreSQL.`);
+        else console.error(`👉 Ajuste o arquivo backend/.env com os dados corretos do seu PostgreSQL.`);
     }
     console.log(`=================================\n`);
 });

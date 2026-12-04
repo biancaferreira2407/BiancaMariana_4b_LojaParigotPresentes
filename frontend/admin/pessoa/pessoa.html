@@ -2,17 +2,19 @@
 <html lang="pt-BR">
 
 <head>
+    <script src="../../cookies/sessao.js"></script>
     <script src="../auth-admin.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CRUD - Pessoa</title>
     <link rel="stylesheet" href="./pessoa.css">
     <link rel="stylesheet" href="../tema-crud.css">
+    <link rel="stylesheet" href="../../tema.css">
 </head>
 
 <body>
     <header>
-        <a href="../menu/menu.html" class="btn-voltar-menu">← Voltar ao Menu</a>
+        <a href="../menu/menu.html" class="btn-voltar-menu" aria-label="Voltar ao Menu" title="Voltar ao Menu" data-voltar><svg class="seta-voltar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></a>
 
         <h1>CRUD Pessoa</h1>
     </header>
@@ -49,20 +51,6 @@
                         <input type="date" id="data_nascimento" name="data_nascimento">
                     </div>
                     <div class="form-group">
-                        <label for="cep_pessoa">CEP:</label>
-                        <input type="text" id="cep_pessoa" name="cep_pessoa" inputmode="numeric" maxlength="9" placeholder="00000-000" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="numero_casa">Número da residência:</label>
-                        <input type="text" id="numero_casa" name="numero_casa" maxlength="10" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="endereco_pessoa">Endereço localizado pelo CEP:</label>
-                        <input type="text" id="endereco_pessoa" name="endereco_pessoa" readonly required>
-                        <small id="mensagemCepPessoa" aria-live="polite"></small>
-                    </div>
-
-                    <div class="form-group">
                         <label for="telefone_pessoa">Telefone (WhatsApp):</label>
                         <input type="tel" id="telefone_pessoa" name="telefone_pessoa" maxlength="15" placeholder="(44) 99999-9999" inputmode="tel" required>
                     </div>
@@ -73,6 +61,25 @@
                         <small>A senha não é definida aqui: no primeiro login a pessoa cria a própria senha com um código enviado a este e-mail.</small>
                     </div>
 
+                </fieldset>
+
+                <fieldset id="blocoEnderecoNovo" hidden>
+                    <legend>Endereço (primeiro endereço de entrega)</legend>
+                    <div id="enderecoPessoaCampos"></div>
+                </fieldset>
+
+                <fieldset id="blocoEnderecosPessoa" hidden>
+                    <legend>Endereços cadastrados</legend>
+                    <div id="listaEnderecosPessoa" class="lista-enderecos-pessoa"></div>
+                    <button type="button" id="btnNovoEnderecoPessoa" class="btn-secondary" hidden>Adicionar endereço</button>
+                    <div id="formEnderecoGerencia" hidden>
+                        <h4 id="tituloEnderecoGerencia">Novo endereço</h4>
+                        <div id="enderecoGerenciaCampos"></div>
+                        <div class="acoes-endereco-pessoa">
+                            <button type="button" id="btnSalvarEnderecoPessoa" class="btn-save">Salvar endereço</button>
+                            <button type="button" id="btnCancelarEnderecoPessoa" class="btn-cancel">Cancelar</button>
+                        </div>
+                    </div>
                 </fieldset>
             </form>
             <div class="umParaum">
@@ -111,9 +118,8 @@
                         <tr>
                             <th>CPF</th>
                             <th>Nome</th>
-                            <th>CEP</th>
                             <th>Data Nascimento</th>
-                            <th>Endereço</th>
+                            <th>Endereços</th>
                             <th>Telefone</th>
                             <th>Senha</th>
                             <th>Email</th>
@@ -134,8 +140,10 @@
 
     <div id="messageContainer" class="message-container"></div>
 
+    <script src="../../enderecos.js" defer></script>
     <script src="./pessoa.js" defer></script>
 
+    <script src="../../combobox-pesquisavel.js"></script>
 </body>
 
 </html>

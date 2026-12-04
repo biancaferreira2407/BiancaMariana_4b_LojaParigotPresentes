@@ -1,4 +1,5 @@
 const { pool } = require('../database');
+const { variarEstoque } = require('../utils/estoque');
 
 // Motivos aceitos. Somente "Pessoal" devolve o produto ao estoque
 // (no caso de "Defeito" o item não pode ser revendido).
@@ -118,12 +119,7 @@ exports.criarDevolucao = async (req, res) => {
             );
 
             if (voltaAoEstoque(motivo_devolucao)) {
-                await client.query(
-                    `UPDATE public.produto
-                    SET quantidade_estoque_produto = quantidade_estoque_produto + $1
-                    WHERE id_produto = $2`,
-                    [quantidade, produtoId]
-                );
+                await variarEstoque(client, produtoId, quantidade, { tipo: 'devolucao', motivo: `Devolução #${devolucao.id_devolucao} do pedido #${pedidoId} (volta ao estoque)`, cpf: req.usuario?.cpf, idPedido: pedidoId });
             }
         }
         await client.query('COMMIT');
@@ -156,12 +152,16 @@ exports.atualizarDevolucao = async (req, res) => {
         const depois = voltaAoEstoque(motivo);
         if (antes !== depois) {
             const sinal = depois ? 1 : -1;
-            await client.query(`
-                UPDATE public.produto pr
-                SET quantidade_estoque_produto = GREATEST(0, pr.quantidade_estoque_produto + $2 * dhp.quantidade)
-                FROM public.devolucao_has_produto dhp
-                WHERE dhp.devolucao_id_devolucao = $1 AND dhp.produto_id_produto = pr.id_produto
-            `, [id, sinal]);
+            const itens = await client.query('SELECT produto_id_produto, quantidade FROM public.devolucao_has_produto WHERE devolucao_id_devolucao = $1', [id]);
+            const pedidoDev = await client.query('SELECT pedido_id_pedido FROM public.devolucoes WHERE id_devolucao = $1', [id]);
+            for (const item of itens.rows) {
+                await variarEstoque(client, item.produto_id_produto, sinal * Number(item.quantidade), {
+                    tipo: 'devolucao',
+                    motivo: `Devolução #${id}: motivo alterado para ${motivo}`,
+                    cpf: req.usuario?.cpf,
+                    idPedido: pedidoDev.rows[0]?.pedido_id_pedido
+                });
+            }
         }
 
         const result = await client.query('UPDATE public.devolucoes SET data_devolucao = $1, motivo_devolucao = $2 WHERE id_devolucao = $3 RETURNING *', [data_devolucao, motivo, id]);
@@ -191,7 +191,7 @@ exports.excluirDevolucao = async (req, res) => {
         const estornaEstoque = voltaAoEstoque(devolucao.rows[0].motivo_devolucao);
         if (estornaEstoque) {
             const itens = await client.query('SELECT produto_id_produto, quantidade FROM public.devolucao_has_produto WHERE devolucao_id_devolucao = $1', [id]);
-            for (const item of itens.rows) await client.query('UPDATE public.produto SET quantidade_estoque_produto = GREATEST(0, quantidade_estoque_produto - $1) WHERE id_produto = $2', [item.quantidade, item.produto_id_produto]);
+            for (const item of itens.rows) await variarEstoque(client, item.produto_id_produto, -Number(item.quantidade), { tipo: 'devolucao', motivo: `Devolução #${id} excluída (estorno)`, cpf: req.usuario?.cpf });
         }
         await client.query('DELETE FROM public.devolucao_has_produto WHERE devolucao_id_devolucao = $1', [id]);
         await client.query('DELETE FROM public.devolucoes WHERE id_devolucao = $1', [id]);

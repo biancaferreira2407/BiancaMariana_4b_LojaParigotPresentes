@@ -1,13 +1,13 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 
 :root {
-    --rosa: #CC6060;
-    --rosa-escuro: #B94F58;
-    --creme: #FCEADB;
-    --fundo: #FFFBF6;
-    --marrom: #4D3328;
-    --texto: #734C37;
-    --linha: #F0D5C9;
+    --rosa: #6f58a8;
+    --rosa-escuro: #574389;
+    --creme: #e8def9;
+    --fundo: #f7fefb;
+    --marrom: #342a4b;
+    --texto: #4a3a70;
+    --linha: #d8cbee;
     --branco: #FFFFFF;
 }
 
@@ -21,8 +21,8 @@ body {
     font-family: 'Poppins', 'Segoe UI', sans-serif;
     color: var(--texto);
     background:
-        radial-gradient(circle at 12% 15%, rgba(242, 191, 170, .35), transparent 28%),
-        radial-gradient(circle at 88% 85%, rgba(204, 96, 96, .12), transparent 30%),
+        radial-gradient(circle at 12% 15%, rgba(197, 174, 238, .35), transparent 28%),
+        radial-gradient(circle at 88% 85%, rgba(111, 88, 168, .12), transparent 30%),
         var(--fundo);
 }
 
@@ -39,7 +39,7 @@ body {
     border: 1px solid var(--linha);
     border-radius: 22px;
     background: rgba(255, 255, 255, .96);
-    box-shadow: 0 16px 45px rgba(77, 51, 40, .10);
+    box-shadow: 0 16px 45px rgba(52, 42, 75, .10);
 }
 
 .marca {
@@ -117,19 +117,19 @@ body {
     border-radius: 10px;
     outline: none;
     color: var(--marrom);
-    background: #FFFEFC;
+    background: #fcfffe;
     font: inherit;
     font-size: .9rem;
     transition: border-color .2s, box-shadow .2s;
 }
 
 .campo input::placeholder {
-    color: #B49B8E;
+    color: #9a90b2;
 }
 
 .campo input:focus {
     border-color: var(--rosa);
-    box-shadow: 0 0 0 3px rgba(204, 96, 96, .12);
+    box-shadow: 0 0 0 3px rgba(111, 88, 168, .12);
 }
 
 .botao-confirmar {
@@ -153,7 +153,7 @@ body {
 .botao-confirmar:focus-visible,
 .links-login a:focus-visible,
 .marca:focus-visible {
-    outline: 3px solid rgba(204, 96, 96, .35);
+    outline: 3px solid rgba(111, 88, 168, .35);
     outline-offset: 3px;
 }
 
@@ -190,7 +190,7 @@ body {
 }
 
 .links-login span {
-    color: #C7A99A;
+    color: #a89cc5;
 }
 
 @media (max-width: 480px) {
@@ -231,7 +231,7 @@ body {
     justify-content: center;
     padding: 5px;
     border: none;
-    color: #A98C7E;
+    color: #8c80a7;
     background: transparent;
     cursor: pointer;
 }
@@ -274,7 +274,7 @@ input::-webkit-credentials-auto-fill-button {
 }
 
 .cartao-perfil h2 {
-    color: #4D3328;
+    color: #342a4b;
     margin-bottom: 25px;
 }
 
@@ -288,7 +288,7 @@ input::-webkit-credentials-auto-fill-button {
     padding: 12px 25px;
     border: none;
     border-radius: 8px;
-    background: #CC6060;
+    background: #6f58a8;
     color: white;
     font-size: 16px;
     cursor: pointer;
@@ -299,5 +299,18 @@ input::-webkit-credentials-auto-fill-button {
 }
 
 #btnAdmin {
-    background: #4D3328;
+    background: #342a4b;
 }
+
+/* "Lembrar meu e-mail" (cookie de preferências) */
+.lembrar-email {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: -4px 0 4px;
+    font-size: .86rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+.lembrar-email input { width: 18px; height: 18px; margin-top: 2px; accent-color: #6f58a8; flex: none; }
+.lembrar-email small { color: #7a7094; font-size: .78rem; font-weight: 400; }

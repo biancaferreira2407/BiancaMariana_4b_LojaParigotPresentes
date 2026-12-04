@@ -1,57 +1,72 @@
-// Restrição de CEP: só endereços de Campo Mourão - PR podem ser cadastrados.
-const CIDADE_PERMITIDA = 'Campo Mourão';
-const UF_PERMITIDA = 'PR';
-const IBGE_PERMITIDO = '4104303';          // código IBGE de Campo Mourão
-const CEP_INICIAL = 87300000;              // faixa de CEP de Campo Mourão (Correios)
-const CEP_FINAL = 87319999;
+// Consulta e validação de CEP. Aceita CEPs de QUALQUER cidade do Brasil.
+// Tenta o ViaCEP e, se ele estiver fora do ar ou lento, usa outros serviços gratuitos como reserva
+// (antes, se o ViaCEP falhasse, nenhum cadastro era possível).
+const erroNegocio = require('./erroNegocio');
+const IBGE_CAMPO_MOURAO = '4104303';
 
-const MENSAGEM_CEP_FORA = 'Só é possível cadastrar endereços de Campo Mourão - PR. Informe um CEP da cidade.';
-
-function semAcento(texto) {
-    return String(texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+function limparCep(cepBruto) {
+    return String(cepBruto || '').replace(/\D/g, '');
 }
 
-// Confere os dados devolvidos pelo ViaCEP.
-function dadosSaoDeCampoMourao(dados) {
-    if (!dados || dados.erro) return false;
-    if (dados.ibge) return String(dados.ibge) === IBGE_PERMITIDO;
-    return semAcento(dados.localidade) === semAcento(CIDADE_PERMITIDA)
-        && String(dados.uf || '').toUpperCase() === UF_PERMITIDA;
+const texto = valor => String(valor ?? '').trim();
+
+// Cada provedor devolve null quando o CEP não existe nele.
+const PROVEDORES = [
+    {
+        nome: 'ViaCEP',
+        url: cep => `https://viacep.com.br/ws/${cep}/json/`,
+        ler: d => (!d || d.erro) ? null : { rua: d.logradouro, bairro: d.bairro, cidade: d.localidade, estado: d.uf, codigo_ibge: d.ibge }
+    },
+    {
+        nome: 'AwesomeAPI',
+        url: cep => `https://cep.awesomeapi.com.br/json/${cep}`,
+        ler: d => (!d || d.status === 404 || d.code === 'not_found' || !d.city) ? null : { rua: d.address, bairro: d.district, cidade: d.city, estado: d.state, codigo_ibge: d.city_ibge }
+    },
+    {
+        nome: 'BrasilAPI',
+        url: cep => `https://brasilapi.com.br/api/cep/v1/${cep}`,
+        ler: d => (!d || !d.city) ? null : { rua: d.street, bairro: d.neighborhood, cidade: d.city, estado: d.state, codigo_ibge: '' }
+    }
+];
+
+async function consultarProvedor(provedor, cep) {
+    const resposta = await fetch(provedor.url(cep), { signal: AbortSignal.timeout(5000), headers: { Accept: 'application/json' } });
+    if (resposta.status === 404 || resposta.status === 400) return { respondeu: true, dados: null };
+    if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+    return { respondeu: true, dados: provedor.ler(await resposta.json()) };
 }
 
-// Valida o CEP no servidor (não confia só no navegador).
-// 1) fora da faixa de Campo Mourão -> recusa direto;
-// 2) dentro da faixa -> confirma a cidade no ViaCEP; se o ViaCEP estiver fora do ar, vale a faixa.
-async function validarCepCampoMourao(cepBruto) {
-    const cep = String(cepBruto || '').replace(/\D/g, '');
-
-    if (!/^\d{8}$/.test(cep)) {
-        return { valido: false, mensagem: 'Informe um CEP válido com 8 números.' };
+// Retorna { cep, rua, bairro, cidade, estado, codigo_ibge } ou lança Error com mensagem amigável.
+async function consultarCep(cepBruto) {
+    const cep = limparCep(cepBruto);
+    if (!/^\d{8}$/.test(cep)) throw erroNegocio('Informe um CEP válido com 8 números.');
+    if (typeof fetch !== 'function') {
+        console.error('Esta versão do Node.js não tem fetch. Atualize para o Node 18 ou mais novo.');
+        throw erroNegocio('Não foi possível consultar o CEP agora. Tente novamente em instantes.');
     }
 
-    const numero = Number(cep);
-    if (numero < CEP_INICIAL || numero > CEP_FINAL) {
-        return { valido: false, mensagem: MENSAGEM_CEP_FORA };
-    }
-
-    try {
-        const resposta = await fetch(`https://viacep.com.br/ws/${cep}/json/`, {
-            signal: AbortSignal.timeout(4000)
-        });
-        if (resposta.ok) {
-            const dados = await resposta.json();
-            if (dados.erro) {
-                return { valido: false, mensagem: 'CEP não encontrado.' };
-            }
-            if (!dadosSaoDeCampoMourao(dados)) {
-                return { valido: false, mensagem: MENSAGEM_CEP_FORA };
-            }
+    let algumRespondeu = false;
+    for (const provedor of PROVEDORES) {
+        try {
+            const { dados } = await consultarProvedor(provedor, cep);
+            algumRespondeu = true;
+            if (!dados) continue; // este serviço não conhece o CEP: tenta o próximo
+            const resultado = {
+                cep,
+                rua: texto(dados.rua),
+                bairro: texto(dados.bairro),
+                cidade: texto(dados.cidade),
+                estado: texto(dados.estado).toUpperCase(),
+                codigo_ibge: texto(dados.codigo_ibge)
+            };
+            if (resultado.cidade && /^[A-Z]{2}$/.test(resultado.estado)) return resultado;
+        } catch (erro) {
+            console.warn(`Falha ao consultar o CEP no ${provedor.nome}: ${erro.message}`);
         }
-    } catch (erro) {
-        console.warn('ViaCEP indisponível; usando apenas a faixa de CEP de Campo Mourão.', erro.message);
     }
 
-    return { valido: true, cep };
+    if (algumRespondeu) throw erroNegocio('CEP não encontrado.');
+    throw erroNegocio('Não foi possível consultar o CEP agora. Tente novamente em instantes.');
 }
 
-module.exports = { validarCepCampoMourao, MENSAGEM_CEP_FORA, CIDADE_PERMITIDA, UF_PERMITIDA };
+module.exports = { consultarCep, limparCep, IBGE_CAMPO_MOURAO };

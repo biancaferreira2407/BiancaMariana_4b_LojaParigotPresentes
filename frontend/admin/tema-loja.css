@@ -1,16 +1,16 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 
 :root{
-  --fawn:#E7AE75;
-  --wheat:#F6DFB3;
-  --misty:#F6D6D3;
-  --salmon:#F28AA1;
-  --marrom:#613c2a;
-  --rose-light:#FFF3F4;
-  --cream:#FFFBF6;
-  --ink:#714E55;
-  --ink-soft:#8B6970;
-  --line:#F1C9CC;
+  --fawn:#8ed3bb;
+  --wheat:#cbefdf;
+  --misty:#d9ccf6;
+  --salmon:#6f58a8;
+  --marrom:#3b2f5c;
+  --rose-light:#f8f5fd;
+  --cream:#f7fefb;
+  --ink:#59506f;
+  --ink-soft:#746b89;
+  --line:#d8cbef;
   --white:#FFFFFF;
   --danger:#C95E68;
 }
@@ -19,7 +19,7 @@
 body{
   font-family:'Poppins','Segoe UI',sans-serif !important;
   color:var(--ink) !important;
-  background:linear-gradient(180deg,var(--cream) 0%,#FFF7F4 55%,var(--misty) 100%) !important;
+  background:linear-gradient(180deg,var(--cream) 0%,#f9f6fd 55%,var(--misty) 100%) !important;
 }
 
 /* Cabeçalho */
@@ -28,7 +28,7 @@ body{
 header.logo-loja,
 div.header-loja{
   background:var(--cream) !important;
-  box-shadow:0 5px 18px rgba(242,138,161,.12) !important;
+  box-shadow:0 5px 18px rgba(111, 88, 168, .12) !important;
 }
 
 /* Estrutura das telas CRUD */
@@ -53,17 +53,17 @@ h1,h2,h3,h4,
 .detalhes-pedido{
   background:rgba(255,255,255,.94) !important;
   border-color:var(--line) !important;
-  box-shadow:0 8px 24px rgba(242,138,161,.10) !important;
+  box-shadow:0 8px 24px rgba(111, 88, 168, .10) !important;
 }
 
 input,select,textarea{
-  background:#FFFDFC !important;
-  border-color:#EACFD1 !important;
+  background:#fdfcff !important;
+  border-color:#d9d0e9 !important;
   color:var(--ink) !important;
 }
 input:focus,select:focus,textarea:focus{
   border-color:var(--salmon) !important;
-  box-shadow:0 0 0 3px rgba(242,138,161,.16) !important;
+  box-shadow:0 0 0 3px rgba(111, 88, 168, .16) !important;
   outline:none !important;
 }
 
@@ -78,7 +78,7 @@ input:focus,select:focus,textarea:focus{
 
 .btn-secondary,.btn-cancel{
   background:var(--misty) !important;
-  border-color:#EABEC3 !important;
+  border-color:#cfc0e8 !important;
   color:var(--ink) !important;
 }
 .btn-secondary:hover,.btn-cancel:hover{
@@ -96,8 +96,8 @@ table thead th{
   background:var(--misty) !important;
   color:var(--ink) !important;
 }
-table tbody tr:nth-child(even){background:#FFF8F8 !important}
-table tbody tr:hover{background:#FFF0F2 !important}
+table tbody tr:nth-child(even){background:#fbf9fe !important}
+table tbody tr:hover{background:#f6f2fd !important}
 
 /* Mensagens */
 .success{background:#F3F8EC !important;color:#617451 !important;border-color:#D7E5C8 !important}
@@ -108,20 +108,20 @@ table tbody tr:hover{background:#FFF0F2 !important}
 .menu-grid{gap:1.2rem !important}
 .card-menu{
   background:rgba(255,255,255,.96) !important;
-  border-color:#F0D4D7 !important;
+  border-color:#dfd5ef !important;
   color:var(--ink) !important;
-  box-shadow:0 10px 25px rgba(242,138,161,.10) !important;
+  box-shadow:0 10px 25px rgba(111, 88, 168, .10) !important;
 }
 .card-menu::after{background:linear-gradient(90deg,var(--salmon),var(--misty),var(--wheat)) !important}
-.card-menu:hover{border-color:var(--salmon) !important;box-shadow:0 16px 30px rgba(242,138,161,.16) !important}
-.card-icon{background:linear-gradient(135deg,#FFF0F2,#F6D6D3) !important}
+.card-menu:hover{border-color:var(--salmon) !important;box-shadow:0 16px 30px rgba(111, 88, 168, .16) !important}
+.card-icon{background:linear-gradient(135deg,#f6f2fd,#d9ccf6) !important}
 .card-menu h2{color:var(--marrom) !important}
 .card-menu p{color:var(--ink-soft) !important}
-.submenu-pedidos a{background:#FFF9F9 !important;border-color:#EACFD1 !important;color:var(--ink) !important}
+.submenu-pedidos a{background:#fbfafe !important;border-color:#d9d0e9 !important;color:var(--ink) !important}
 .submenu-pedidos a:hover{background:var(--misty) !important}
 
 footer{
-  background:linear-gradient(135deg,#D96F86,#E88EA0) !important;
+  background:linear-gradient(135deg,#9a7eca,#a48bd0) !important;
   border-top-color:var(--wheat) !important;
 }
 
@@ -130,7 +130,7 @@ footer{
 .resumo-total,.total-pedido{background:var(--wheat) !important;color:var(--ink) !important}
 
 /* Pequenos acentos da paleta — marrom quase só como texto */
-.linha-id{background:#FFF7E9 !important;border-color:#F0D8B9 !important}
+.linha-id{background:#ecfcf5 !important;border-color:#bcedd6 !important}
 
 @media(max-width:700px){
   .form-section,.list-section{border-radius:16px !important}

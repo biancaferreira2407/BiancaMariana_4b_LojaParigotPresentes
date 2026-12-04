@@ -11,7 +11,7 @@
     --cor-secundaria: #3498db;
     --cor-secundaria-hover: #2980b9;
     --cor-fundo: #f8f9fa;
-    --cor-texto: #333333;
+    --cor-texto: #322e38;
     --cor-aviso: #e74c3c;
     --cor-borda: #ced4da;
     --cor-branco: #ffffff;
@@ -127,7 +127,7 @@ input[type="button"] {
 #divAviso {
     margin-top: 1.5rem;
     padding: 1rem;
-    background-color: #fce4e4;
+    background-color: #ede6fa;
     color: var(--cor-aviso);
     border-left: 5px solid var(--cor-aviso);
     border-radius: 4px;
@@ -152,7 +152,7 @@ input[type="button"] {
 
 .instrucao-imagem {
     font-size: 0.85rem;
-    color: #666;
+    color: #645d6f;
     margin-bottom: 1rem;
 }
 
@@ -165,7 +165,7 @@ input[type="button"] {
     padding: 5px;
     cursor: pointer;
     transition: border-color 0.3s, transform 0.3s;
-    background-color: #eee;
+    background-color: #eeecf0;
 }
 
 .img-container img:hover {
@@ -214,3 +214,13 @@ footer {
         width: auto; 
     }
 }
+
+/* Galeria */
+.dica-opcoes { display: block; color: #736a89; font-size: 12px; margin: 4px 0 10px; }
+.galeria-admin { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 10px; margin-top: 12px; }
+.miniatura { position: relative; border: 1px solid #d2c9e2; border-radius: 8px; overflow: hidden; background: #fff; }
+.miniatura img { width: 100%; height: 86px; object-fit: cover; display: block; }
+.miniatura .selo { position: absolute; top: 4px; left: 4px; background: #3c3059; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 999px; }
+.miniatura .selo-nova { background: #4f7a4f; }
+.miniatura-acoes { display: flex; flex-direction: column; gap: 3px; padding: 4px; }
+.miniatura-acoes button { font-size: 11px; padding: 3px 4px; border: 1px solid #c5bad7; background: #f3eff9; border-radius: 6px; cursor: pointer; }

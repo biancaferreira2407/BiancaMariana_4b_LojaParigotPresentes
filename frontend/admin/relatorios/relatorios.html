@@ -1,19 +1,22 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <script src="../../cookies/sessao.js"></script>
     <script src="../auth-admin.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Histórico, vendas e avaliações | Parigot Presentes</title>
     <link rel="stylesheet" href="relatorios.css">
     <link rel="stylesheet" href="../tema-loja.css">
+    <link rel="stylesheet" href="../../tema.css">
 </head>
 <body>
+    <header>
+        <a href="../menu/menu.html" class="btn-voltar-menu" aria-label="Voltar ao Menu" title="Voltar ao Menu" data-voltar><svg class="seta-voltar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></a>
+        <h1>Histórico e avaliações</h1>
+        <p>Acompanhe as movimentações, os produtos mais vendidos e as opiniões dos clientes.</p>
+    </header>
     <main class="pagina-relatorios">
-        <header class="topo-relatorios">
-            <div><p class="sobretitulo">ADMINISTRAÇÃO</p><h1>Histórico e avaliações</h1><p>Acompanhe as movimentações, os produtos mais vendidos e as opiniões dos clientes.</p></div>
-            <a class="voltar-menu" href="../menu/menu.html">← Voltar ao Menu</a>
-        </header>
         <nav class="abas" aria-label="Seções de relatórios">
             <button class="aba ativa" data-alvo="historico">Histórico de movimentações</button>
             <button class="aba" data-alvo="ranking">Produtos mais vendidos</button>

@@ -2,140 +2,98 @@
 <html lang="pt-BR">
 
 <head>
+    <script src="../../cookies/sessao.js"></script>
+    <script src="../../cookies/cookies-aviso.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Dashboard da Parigot Presentes.">
     <title>Parigot Presentes | Loja</title>
     <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="../../tema.css">
 </head>
 
-<body>
+<body class="tema-cliente">
     <header class="cabecalho-loja">
         <div class="linha-superior">
             <a class="identidade-loja" href="#sobreLoja" id="abrirSobreLoja" aria-label="Sobre a Parigot Presentes">
                 <img src="../../../imagens/logo-parigot.png" alt="Logo da Parigot Presentes">
-                <span>Parigot <strong>Presentes</strong></span>
             </a>
 
-            <form class="pesquisa" id="formPesquisa" role="search">
-                <label class="visualmente-oculto" for="buscarProduto">Buscar produtos</label>
-                <input type="search" id="buscarProduto" name="busca" placeholder="Buscar ou pesquisar produtos..."
-                    autocomplete="off">
-                <button type="submit" aria-label="Pesquisar">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <circle cx="10.8" cy="10.8" r="6.8"></circle>
-                        <path d="m16 16 5 5"></path>
-                    </svg>
-                </button>
-            </form>
-
-            <a class="botao-carrinho" href="../carrinho/carrinho.html" aria-label="Carrinho de compras">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"></path>
-                    <circle cx="10" cy="20" r="1"></circle>
-                    <circle cx="18" cy="20" r="1"></circle>
-                </svg>
-                <span>Carrinho</span>
-                <span class="contador-carrinho" id="contadorCarrinho" hidden>0</span>
-            </a>
-            <a href="../login/login.html" class="botao-login" id="botaoLogin">
-                Login
-            </a>
-
-            <div class="menu-conta" id="botaoConta" hidden>
-                <button type="button" class="botao-conta" id="btnConta" aria-label="Minha conta" title="Minha conta"
-                    aria-haspopup="true" aria-expanded="false" aria-controls="painelConta">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                        aria-hidden="true">
-                        <circle cx="12" cy="8" r="4" />
-                        <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
-                    </svg>
-                </button>
-
-                <div class="painel-conta" id="painelConta" hidden>
-                    <a href="../conta/conta.html">Meu perfil</a>
-                    <button type="button" id="botaoSair">Sair da conta</button>
+            <div class="acoes-cabecalho">
+                <a class="botao-carrinho" href="../carrinho/carrinho.html" aria-label="Carrinho de compras">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg>
+                    <span>Carrinho</span><span class="contador-carrinho" id="contadorCarrinho" hidden>0</span>
+                </a>
+                <a class="botao-carrinho botao-notificacoes" href="../notificacoes/notificacoes.html" id="botaoNotificacoes" style="display:none" aria-label="Notificações">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg>
+                    <span>Notificações</span><span class="contador-carrinho" id="contadorNotificacoes" hidden>0</span>
+                </a>
+                <a href="../login/login.html" class="botao-login" id="botaoLogin">Login</a>
+                <div class="menu-conta" id="botaoConta" hidden>
+                    <button type="button" class="botao-conta" id="btnConta" aria-label="Minha conta" title="Minha conta" aria-haspopup="true" aria-expanded="false" aria-controls="painelConta">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M5 21v-2a7 7 0 0 1 14 0v2" /></svg>
+                    </button>
+                    <div class="painel-conta" id="painelConta" hidden><a href="../conta/conta.html">Meu perfil</a><button type="button" id="botaoTrocarPerfil" hidden>Entrar como admin</button><button type="button" id="botaoSair">Sair da conta</button></div>
                 </div>
             </div>
         </div>
 
         <nav class="navegacao" aria-label="Navegação principal">
-            <button class="botao-navegacao" id="botaoProdutos" type="button">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M5 8h14l-1 12H6L5 8Z"></path>
-                    <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
-                </svg>
-                <span>Produtos</span>
-            </button>
-
-            <div class="menu-categorias">
-                <button class="botao-navegacao" id="btnCategorias" type="button" aria-expanded="false"
-                    aria-controls="listaCategorias">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-                        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-                        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-                        <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-                    </svg>
-                    <span>Categorias</span>
-                    <svg class="seta" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="m6 9 6 6 6-6"></path>
-                    </svg>
-                </button>
-                <div class="lista-categorias" id="listaCategorias" hidden>
-                    <div id="opcoesCategorias" class="opcoes-categorias">
-                        <span class="estado-categorias">Carregando categorias...</span>
-                    </div>
-                </div>
+            <button class="botao-navegacao" id="botaoProdutos" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg><span>Produtos</span></button>
+            <div class="menu-categorias menu-categorias-oculto">
+                <button class="botao-navegacao" id="btnCategorias" type="button" aria-expanded="false" aria-controls="listaCategorias"><span>Categorias</span></button>
             </div>
-
-            <button class="botao-navegacao" id="botaoPedidos" type="button">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M4 4h16v16H4z"></path>
-                    <path d="M8 8h8M8 12h8M8 16h5"></path>
-                </svg>
-                <span>Pedidos realizados</span>
-            </button>
-
-            <button class="botao-navegacao" id="botaoDevolucoes" type="button">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M4 7h16v13H4z"></path>
-                    <path d="M8 7V4h8v3M8 12h8M8 16h5"></path>
-                    <path d="m16 16 2 2 3-4"></path>
-                </svg>
-                <span>Devoluções</span>
-            </button>
-
+            <button class="botao-navegacao" id="btnPromocoes" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"></path><circle cx="7.5" cy="7.5" r="1.2"></circle></svg><span>Promoções</span></button>
+            <button class="botao-navegacao" id="botaoPedidos" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"></path><path d="M8 8h8M8 12h8M8 16h5"></path></svg><span>Pedidos realizados</span></button>
+            <button class="botao-navegacao" id="botaoDevolucoes" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v13H4z"></path><path d="M8 7V4h8v3M8 12h8M8 16h5"></path></svg><span>Devoluções</span></button>
             <div class="menu-contato">
-                <button class="botao-navegacao" id="btnContato" type="button" aria-expanded="false">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M4 5h16v12H9l-5 3z"></path>
-                        <path d="M8 9h8M8 13h5"></path>
-                    </svg>
-                    <span>Contato</span>
-                </button>
-
+                <button class="botao-navegacao" id="btnContato" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 3z"></path><path d="M8 9h8M8 13h5"></path></svg><span>Contato</span></button>
                 <div class="painel-contato" id="painelContato" hidden>
                     <strong>Fale conosco</strong>
-
-                    <a href="tel:35254762">
-                        Telefone: 3525-4762
-                    </a>
-
-                    <a href="https://wa.me/5544997040592" target="_blank">
-                        WhatsApp: (44) 99704-0592
-                    </a>
-
-                    <a href="mailto:biancamariana2009@gmail.com">
-                        E-mail: biancamariana2009@gmail.com
-                    </a>
+                    <a href="tel:35254762">Telefone: 3525-4762</a>
+                    <a href="https://wa.me/5544997040592" target="_blank" rel="noopener noreferrer">WhatsApp: (44) 99704-0592</a>
+                    <a href="mailto:biancamariana2009@gmail.com">E-mail: biancamariana2009@gmail.com</a>
                 </div>
             </div>
         </nav>
     </header>
 
     <main class="conteudo-dashboard">
+        <section class="carrossel-destaque" id="carrosselDestaque" aria-label="Destaques da loja">
+            <div class="slides-carrossel">
+                <article class="slide-carrossel ativo" style="--fundo-slide:url('../../../imagens/imagensCategoria/1.jpeg')"><img src="../../../imagens/imagensCategoria/1.jpeg" alt="Coleção de papelaria"><div class="texto-slide"><span>Do seu jeito</span><h1>Papelaria para todo estilo</h1></div></article>
+                <article class="slide-carrossel" style="--fundo-slide:url('../../../imagens/imagensCategoria/2.jpeg')"><img src="../../../imagens/imagensCategoria/2.jpeg" alt="Coleção de acessórios"><div class="texto-slide"><span>Parigot Presentes</span><h1>Pequenos detalhes, grandes momentos</h1></div></article>
+                <article class="slide-carrossel" style="--fundo-slide:url('../../../imagens/imagensCategoria/3.jpeg')"><img src="../../../imagens/imagensCategoria/3.jpeg" alt="Coleção para casa e cozinha"><div class="texto-slide"><span>Para o seu lar</span><h1>Cozinha cheia de charme</h1></div></article>
+                <article class="slide-carrossel" style="--fundo-slide:url('../../../imagens/imagensCategoria/4.jpeg')"><img src="../../../imagens/imagensCategoria/4.jpeg" alt="Coleção de perfumaria"><div class="texto-slide"><span>Escolha com carinho</span><h1>Perfumes que marcam momentos</h1></div></article>
+                <article class="slide-carrossel" style="--fundo-slide:url('../../../imagens/imagensCategoria/6.jpeg')"><img src="../../../imagens/imagensCategoria/6.jpeg" alt="Coleção de decoração"><div class="texto-slide"><span>Um toque especial</span><h1>Decoração que encanta</h1></div></article>
+                <article class="slide-carrossel" style="--fundo-slide:url('../../../imagens/imagensCategoria/7.jpeg')"><img src="../../../imagens/imagensCategoria/7.jpeg" alt="Coleção de pelúcias"><div class="texto-slide"><span>Um mimo especial</span><h1>Pelúcias para abraçar</h1></div></article>
+                <article class="slide-carrossel" style="--fundo-slide:url('../../../imagens/imagensCategoria/8.jpeg')"><img src="../../../imagens/imagensCategoria/8.jpeg" alt="Coleção de bolsas"><div class="texto-slide"><span>Estilo e praticidade</span><h1>Bolsas para todas as ocasiões</h1></div></article>
+            </div>
+            <button class="seta-carrossel anterior" type="button" aria-label="Slide anterior">&#8249;</button>
+            <button class="seta-carrossel proximo" type="button" aria-label="Próximo slide">&#8250;</button>
+            <div class="indicadores-carrossel" aria-label="Selecionar slide">
+                <button class="indicador ativo" type="button" aria-label="Ir para slide 1"></button>
+                <button class="indicador" type="button" aria-label="Ir para slide 2"></button>
+                <button class="indicador" type="button" aria-label="Ir para slide 3"></button>
+                <button class="indicador" type="button" aria-label="Ir para slide 4"></button>
+                <button class="indicador" type="button" aria-label="Ir para slide 5"></button>
+                <button class="indicador" type="button" aria-label="Ir para slide 6"></button>
+                <button class="indicador" type="button" aria-label="Ir para slide 7"></button>
+            </div>
+        </section>
+
+        <section class="faixa-categorias" aria-label="Categorias de produtos">
+            <div id="listaCategorias" class="opcoes-categorias">
+                <div id="opcoesCategorias"><span class="estado-categorias">Carregando categorias...</span></div>
+            </div>
+        </section>
+
+        <form class="pesquisa pesquisa-catalogo" id="formPesquisa" role="search">
+            <label class="visualmente-oculto" for="buscarProduto">Buscar produtos</label>
+            <input type="search" id="buscarProduto" name="busca" placeholder="Buscar produtos..." autocomplete="off">
+            <button type="submit" aria-label="Pesquisar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button>
+        </form>
+
         <section class="secao-produtos" aria-labelledby="tituloProdutos">
             <div class="cabecalho-produtos">
                 <div>
@@ -144,6 +102,7 @@
                 </div>
                 <span id="quantidadeProdutos" class="quantidade-produtos"></span>
             </div>
+            <div id="faixaPromocoes" class="faixa-promocoes" hidden></div>
             <div id="gradeProdutos" class="grade-produtos" aria-live="polite">
                 <p class="estado-produtos">Carregando produtos...</p>
             </div>
@@ -151,16 +110,47 @@
 
         <section id="secaoHistorico" hidden>
             <h2 id="tituloHistorico"></h2>
+            <p id="avisoDevolucoes" class="aviso-devolucoes" hidden>Para realizar uma devolução entre em contato com a loja.</p>
 
             <div id="listaHistorico">
                 <!-- Os pedidos ou as devoluções aparecerão aqui -->
             </div>
 
-            <button type="button" id="botaoVoltarProdutos">
-                Voltar para os produtos
-            </button>
+            <button type="button" id="botaoVoltarProdutos" aria-label="Voltar para os produtos" title="Voltar para os produtos" data-voltar><svg class="seta-voltar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button>
         </section>
     </main>
+
+    <footer class="rodape-loja">
+        <div class="rodape-conteudo">
+            <div class="rodape-bloco rodape-marca">
+                <img src="../../../imagens/logo-parigot.png" alt="Logo da Parigot Presentes">
+                <p>Mais que presentes, são momentos especiais!</p>
+            </div>
+
+            <nav class="rodape-bloco" aria-label="Links do rodapé">
+                <h3>Navegue</h3>
+                <a href="../carrinho/carrinho.html">Carrinho</a>
+                <a href="../conta/conta.html">Meu perfil</a>
+                <a href="../login/login.html">Login</a>
+            </nav>
+
+            <div class="rodape-bloco">
+                <h3>Fale conosco</h3>
+                <a href="tel:35254762">Telefone: 3525-4762</a>
+                <a href="https://wa.me/5544997040592" target="_blank" rel="noopener noreferrer">WhatsApp: (44) 99704-0592</a>
+                <a href="mailto:biancamariana2009@gmail.com">biancamariana2009@gmail.com</a>
+            </div>
+
+            <address class="rodape-bloco">
+                <h3>Onde estamos</h3>
+                <p><a class="link-mapa" href="https://www.google.com/maps/search/?api=1&amp;query=Rua+Eucalipto,+139,+Conjunto+Parigot+de+Souza,+Campo+Mour%C3%A3o,+PR" target="_blank" rel="noopener noreferrer" title="Ver no Google Maps" style="color:inherit;text-decoration:underline">Rua Eucalipto, nº 139<br>Conjunto Parigot de Souza<br>Campo Mourão – PR</a></p>
+            </address>
+        </div>
+
+        <div class="rodape-direitos">
+            <p>&copy; 2026 Parigot Presentes. Todos os direitos reservados.</p>
+        </div>
+    </footer>
 
     <div class="modal-sobre-loja" id="modalSobreLoja" hidden>
         <div class="fundo-modal" data-fechar-sobre></div>
@@ -171,7 +161,7 @@
             <h2 id="tituloSobreLoja">Sobre a Parigot Presentes</h2>
             <p>Uma loja feita para ajudar você a encontrar presentes e transformar ocasiões especiais em boas lembranças.</p>
             <h3>Onde estamos</h3>
-            <p><strong>Rua Eucalipto, nº 64</strong><br>Conjunto Parigot de Souza<br>Campo Mourão – PR</p>
+            <p><a class="link-mapa" href="https://www.google.com/maps/search/?api=1&amp;query=Rua+Eucalipto,+139,+Conjunto+Parigot+de+Souza,+Campo+Mour%C3%A3o,+PR" target="_blank" rel="noopener noreferrer" title="Ver no Google Maps" style="color:inherit;text-decoration:underline"><strong>Rua Eucalipto, nº 139</strong><br>Conjunto Parigot de Souza<br>Campo Mourão – PR</a></p>
             <p>Venha nos visitar!</p>
         </section>
     </div>
@@ -184,6 +174,7 @@
         </section>
     </div>
 
+    <script src="../../trocar-perfil.js"></script>
     <script src="dashboard.js"></script>
 </body>
 

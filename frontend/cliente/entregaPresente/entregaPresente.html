@@ -1,20 +1,24 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <script src="../../cookies/sessao.js"></script>
+    <script src="../../cookies/cookies-aviso.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Escolha como receber seu pedido e se deseja embrulho para presente na Parigot Presentes.">
     <title>Entrega e presente | Parigot Presentes</title>
     <link rel="stylesheet" href="entregaPresente.css">
+    <script src="../../enderecos.js" defer></script>
     <script src="entregaPresente.js" defer></script>
+    <link rel="stylesheet" href="../../tema.css">
 </head>
-<body>
+<body class="tema-cliente">
     <header class="cabecalho">
         <a class="marca" href="../dashboard/dashboard.html" aria-label="Voltar para a loja">
             <img src="../../../imagens/logo-parigot.png" alt="Logo Parigot Presentes">
             <span>Parigot <strong>Presentes</strong></span>
         </a>
-        <a class="voltar" href="../carrinho/carrinho.html">← Voltar ao carrinho</a>
+        <a class="voltar" href="../carrinho/carrinho.html" aria-label="Voltar ao carrinho" title="Voltar ao carrinho" data-voltar><svg class="seta-voltar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></a>
     </header>
 
     <main class="pagina">
@@ -44,16 +48,25 @@
                     <label class="opcao" for="entrega">
                         <input type="radio" name="recebimento" id="entrega" value="entrega">
                         <span class="icone">♧</span>
-                        <span class="texto"><strong>Entrega</strong><small>Receba o pedido no endereço informado à loja.</small></span>
+                        <span class="texto"><strong>Entrega</strong><small>Receba o pedido em um dos seus endereços cadastrados.</small></span>
                         <span class="marcador"></span>
                     </label>
                 </div>
                 <p class="observacao-entrega" id="observacaoEntrega">Selecione como deseja receber seu pedido.</p>
 
                 <div class="campo-endereco" id="campoEndereco" hidden>
-                    <label for="enderecoEntrega">Endereço para entrega</label>
-                    <textarea id="enderecoEntrega" rows="3" readonly aria-readonly="true" placeholder="Entre na sua conta para consultar o endereço cadastrado"></textarea>
-                    <small>Usaremos o endereço cadastrado na sua conta. Para alterá-lo, atualize seus dados cadastrais antes da compra.</small>
+                    <strong class="titulo-endereco">Para qual endereço entregar?</strong>
+                    <div id="listaEnderecosEntrega" class="lista-enderecos-entrega" role="radiogroup" aria-label="Endereço de entrega"></div>
+                    <p class="info-frete" id="infoFrete" aria-live="polite"></p>
+                    <button type="button" class="botao-secundario botao-novo-endereco" id="botaoNovoEnderecoEntrega">+ Cadastrar outro endereço</button>
+                    <form id="formNovoEndereco" class="form-novo-endereco" hidden novalidate>
+                        <div id="camposNovoEndereco"></div>
+                        <div class="acoes-novo-endereco">
+                            <button type="button" class="botao-secundario" id="cancelarNovoEndereco">Cancelar</button>
+                            <button type="submit" class="botao-continuar" id="salvarNovoEndereco">Salvar e usar este endereço</button>
+                        </div>
+                    </form>
+                    <small>Pode ser de qualquer cidade. Em Campo Mourão a entrega custa R$ 6,00; para outras cidades o frete é calculado pela distância.</small>
                 </div>
 
                 <div class="separador"></div>
@@ -69,10 +82,10 @@
 
                 <p class="mensagem" id="mensagemPreferencias" role="status" aria-live="polite"></p>
                 <div class="acoes">
-                    <a class="botao-secundario" href="../carrinho/carrinho.html">Voltar ao carrinho</a>
+                    <a class="botao-secundario" href="../carrinho/carrinho.html" aria-label="Voltar ao carrinho" title="Voltar ao carrinho" data-voltar><svg class="seta-voltar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></a>
                     <button class="botao-continuar" type="button" id="continuarPagamento" disabled>Ir para forma de pagamento <span aria-hidden="true">→</span></button>
                 </div>
-                <p class="nota">O valor e os detalhes da entrega serão confirmados pela loja. Esta escolha ainda não gera um pedido.</p>
+                <p class="nota">O valor da entrega é calculado pelo endereço escolhido e conferido pela loja. Esta escolha ainda não gera um pedido.</p>
             </section>
 
             <aside class="resumo">
@@ -85,7 +98,7 @@
                 <div class="linha"><span>Total parcial</span><strong id="totalParcial">R$ 0,00</strong></div>
                 <div class="linha"><span>Recebimento</span><strong id="resumoRecebimento">A escolher</strong></div>
                 <div class="linha"><span>Embrulho</span><strong id="resumoEmbrulho">Nenhum</strong></div>
-                <p class="nota-resumo">Entrega: R$ 7,00 por pedido. Embrulho: R$ 1,50 por unidade de produto selecionada.</p>
+                <p class="nota-resumo">Entrega: R$ 6,00 em Campo Mourão; outras cidades têm frete calculado. Embrulho: R$ 1,50 por unidade de produto selecionada.</p>
             </aside>
         </div>
     </main>

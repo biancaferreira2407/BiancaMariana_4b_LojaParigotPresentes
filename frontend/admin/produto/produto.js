@@ -3,6 +3,11 @@ const SILHUETA_URL = `${URL_API}/imagens/silhueta.jpeg`;
 
 let oQueEstaFazendo = '';
 let produto = null;
+let editavel = false;
+let imagensExistentes = [];   // imagens já salvas do produto: { id_imagem, url }
+let arquivosNovos = [];       // imagens escolhidas, enviadas ao clicar em Salvar
+const MAX_IMAGENS = 10;
+const MAX_BYTES_IMAGEM = 5 * 1024 * 1024;
 bloquearAtributos(true);
 
 async function inicializar() {
@@ -42,67 +47,89 @@ async function carregarcategoria() {
     }
 }
 
-function carregarImagem(id) {
-    const img = document.getElementById('imgProduto');
+function escapar(t) { return String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
-    if (!id) {
-        img.onerror = null;
-        img.src = SILHUETA_URL;
-        return;
-    }
+// ---------- Imagens ----------
+function carregarImagem() { renderGaleria(); }
 
-    const extensoes = ['.png', '.jpeg', '.jpg'];
-    let indice = 0;
+function renderGaleria() {
+    const principal = imagensExistentes[0] ? `${URL_API}${imagensExistentes[0].url}` : (arquivosNovos[0] ? URL.createObjectURL(arquivosNovos[0]) : SILHUETA_URL);
+    document.getElementById('imgProduto').src = principal;
 
-    const tentarProximaImagem = () => {
-        if (indice >= extensoes.length) {
-            img.onerror = null;
-            img.src = SILHUETA_URL;
-            return;
-        }
-
-        const extensao = extensoes[indice++];
-        img.src = `${URL_API}/imagens/${id}${extensao}?t=${Date.now()}`;
-    };
-
-    img.onerror = tentarProximaImagem;
-    tentarProximaImagem();
+    const existentes = imagensExistentes.map((img, i) => `
+        <div class="miniatura">
+            <img src="${URL_API}${img.url}" alt="Imagem ${i + 1}">
+            ${i === 0 ? '<span class="selo">Principal</span>' : ''}
+            ${editavel ? `<div class="miniatura-acoes">
+                ${i === 0 ? '' : `<button type="button" onclick="tornarPrincipal(${img.id_imagem})">Principal</button>`}
+                <button type="button" onclick="excluirImagemSalva(${img.id_imagem})">Excluir</button></div>` : ''}
+        </div>`).join('');
+    const novas = arquivosNovos.map((arq, i) => `
+        <div class="miniatura miniatura-nova">
+            <img src="${URL.createObjectURL(arq)}" alt="Nova imagem">
+            <span class="selo selo-nova">Nova</span>
+            <div class="miniatura-acoes"><button type="button" onclick="removerArquivoNovo(${i})">Remover</button></div>
+        </div>`).join('');
+    document.getElementById('galeriaAdmin').innerHTML = existentes + novas || '<p class="sem-imagens">Nenhuma imagem cadastrada.</p>';
 }
 
 function acionarUpload() {
-    if (oQueEstaFazendo !== 'inserindo' && oQueEstaFazendo !== 'alterando') {
-        mostrarAviso("Clique em Inserir ou Alterar primeiro para poder escolher uma imagem.");
+    if (!editavel) {
+        mostrarAviso("Clique em Inserir ou Alterar primeiro para poder escolher imagens.");
         return;
     }
     document.getElementById('inputImagem').click();
 }
 
-function previewImagem() {
-    const inputFiles = document.getElementById('inputImagem').files;
-    if (inputFiles.length > 0) {
-        const url = URL.createObjectURL(inputFiles[0]);
-        document.getElementById('imgProduto').src = url;
-        mostrarAviso("Imagem escolhida! Clique em Salvar para concluir.");
+function adicionarArquivos() {
+    const input = document.getElementById('inputImagem');
+    for (const arq of input.files) {
+        if (!/^image\/(jpeg|png|webp|gif)$/.test(arq.type)) { mostrarAviso(`"${arq.name}" não é uma imagem válida (use JPEG, PNG, WEBP ou GIF).`); continue; }
+        if (arq.size > MAX_BYTES_IMAGEM) { mostrarAviso(`"${arq.name}" passa de 5 MB.`); continue; }
+        if (imagensExistentes.length + arquivosNovos.length >= MAX_IMAGENS) { mostrarAviso(`Cada produto aceita no máximo ${MAX_IMAGENS} imagens.`); break; }
+        arquivosNovos.push(arq);
     }
+    input.value = '';
+    renderGaleria();
+    if (arquivosNovos.length) mostrarAviso(`${arquivosNovos.length} imagem(ns) escolhida(s)! Clique em Salvar para concluir.`);
+}
+
+function removerArquivoNovo(i) { arquivosNovos.splice(i, 1); renderGaleria(); }
+
+async function excluirImagemSalva(idImagem) {
+    if (!confirm('Excluir esta imagem do produto?')) return;
+    const id = document.getElementById('inputId_produto').value;
+    try {
+        const resposta = await fetch(`${URL_API}/produto/${id}/imagens/${idImagem}`, { method: 'DELETE' });
+        const data = await resposta.json().catch(() => ({}));
+        if (!resposta.ok || data.sucesso === false) throw new Error(data.mensagem || 'Erro ao excluir a imagem.');
+        imagensExistentes = imagensExistentes.filter(i => i.id_imagem !== idImagem);
+        renderGaleria();
+        mostrarAviso('Imagem excluída.');
+    } catch (erro) { mostrarAviso(erro.message); }
+}
+
+async function tornarPrincipal(idImagem) {
+    const id = document.getElementById('inputId_produto').value;
+    try {
+        const resposta = await fetch(`${URL_API}/produto/${id}/imagens/${idImagem}/principal`, { method: 'PUT' });
+        const data = await resposta.json().catch(() => ({}));
+        if (!resposta.ok || data.sucesso === false) throw new Error(data.mensagem || 'Erro ao definir a imagem principal.');
+        const escolhida = imagensExistentes.find(i => i.id_imagem === idImagem);
+        imagensExistentes = [escolhida, ...imagensExistentes.filter(i => i.id_imagem !== idImagem)];
+        renderGaleria();
+        mostrarAviso('Imagem principal definida.');
+    } catch (erro) { mostrarAviso(erro.message); }
 }
 
 async function uploadImagemParaServidor(id) {
-    const inputFiles = document.getElementById('inputImagem').files;
-    if (inputFiles.length === 0) return;
-
+    if (arquivosNovos.length === 0) return;
     const formData = new FormData();
-    formData.append('imagem', inputFiles[0]);
-
-    const resposta = await fetch(`${URL_API}/produto/upload/${id}`, {
-        method: 'POST',
-        body: formData
-    });
-
+    arquivosNovos.forEach(arq => formData.append('imagens', arq));
+    const resposta = await fetch(`${URL_API}/produto/${id}/imagens`, { method: 'POST', body: formData });
     const data = await resposta.json().catch(() => ({}));
-
-    if (!resposta.ok || data.sucesso === false) {
-        throw new Error(data.mensagem || 'Erro ao enviar a imagem do produto.');
-    }
+    if (!resposta.ok || data.sucesso === false) throw new Error(data.mensagem || 'Erro ao enviar as imagens do produto.');
+    arquivosNovos = [];
 }
 
 async function procurePorChavePrimaria(chave) {
@@ -150,14 +177,14 @@ function inserir() {
     bloquearAtributos(false);
     visibilidadeDosBotoes('none', 'none', 'none', 'none', 'inline');
     oQueEstaFazendo = 'inserindo';
-    mostrarAviso("INSERINDO - Digite os atributos, escolha a imagem e clique em salvar");
+    mostrarAviso("INSERINDO - Digite os atributos, escolha as imagens e clique em salvar");
 }
 
 function alterar() {
     bloquearAtributos(false);
     visibilidadeDosBotoes('none', 'none', 'none', 'none', 'inline');
     oQueEstaFazendo = 'alterando';
-    mostrarAviso("ALTERANDO - Digite os atributos, mude a imagem (opcional) e clique em salvar");
+    mostrarAviso("ALTERANDO - Mude os atributos ou as imagens e clique em salvar");
 }
 
 function excluir() {
@@ -236,7 +263,8 @@ async function listar() {
             let texto = "";
             for (let linha of data.produtos) {
                 const um = linha.id_unidade_medida ? ` [${linha.id_unidade_medida}]` : '';
-                texto += `${linha.id_produto} - ${linha.nome_produto}${um} - Estoque: ${linha.quantidade_estoque_produto} - Preço: R$ ${parseFloat(linha.preco_unitario_produto).toFixed(2)}<br>`;
+                const fotos = (linha.imagens || []).length;
+                texto += `${linha.id_produto} - ${escapar(linha.nome_produto)}${um} - Estoque: ${linha.quantidade_estoque_produto} - Preço: R$ ${parseFloat(linha.preco_unitario_produto).toFixed(2)} - ${fotos} imagem(ns)<br>`;
             }
             document.getElementById("outputSaida").innerHTML = texto || "Nenhum produto cadastrado.";
         }
@@ -266,6 +294,8 @@ function mostrarDadosProduto(p) {
     document.getElementById("selectId_categoria").value = p.id_categoria || "";
     document.getElementById("inputQuantidade_estoque_produto").value = p.quantidade_estoque_produto;
     document.getElementById("inputPreco_unitario_produto").value = p.preco_unitario_produto;
+    imagensExistentes = p.imagens || [];
+    arquivosNovos = [];
     bloquearAtributos(true);
 }
 
@@ -278,10 +308,14 @@ function limparAtributos() {
     document.getElementById("inputQuantidade_estoque_produto").value = "";
     document.getElementById("inputPreco_unitario_produto").value = "";
     document.getElementById("inputImagem").value = "";
+    imagensExistentes = [];
+    arquivosNovos = [];
     bloquearAtributos(true);
 }
 
 function bloquearAtributos(soLeitura) {
+    editavel = !soLeitura && oQueEstaFazendo !== 'excluindo';
+    renderGaleria();
     document.getElementById("inputId_produto").readOnly = !soLeitura;
     document.getElementById("inputNome_produto").readOnly = soLeitura;
     document.getElementById("selectId_unidade_medida").disabled = soLeitura;

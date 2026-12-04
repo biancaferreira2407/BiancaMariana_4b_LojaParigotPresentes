@@ -1,13 +1,17 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <script src="../../cookies/sessao.js"></script>
+    <script src="../../cookies/cookies-aviso.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cadastro | Parigot Presentes</title>
     <link rel="stylesheet" href="cadastro.css">
+    <script src="../../enderecos.js" defer></script>
     <script src="cadastro.js" defer></script>
+    <link rel="stylesheet" href="../../tema.css">
 </head>
-<body>
+<body class="tema-cliente">
     <main class="pagina-cadastro">
         <section class="cartao-cadastro" aria-labelledby="titulo-cadastro">
             <a class="marca" href="../dashboard/dashboard.html" aria-label="Parigot Presentes - página inicial">
@@ -40,18 +44,9 @@
                         autocomplete="bday" required>
                 </div>
 
-                <div class="campo">
-                    <label for="cep_pessoa">CEP</label>
-                    <input type="text" id="cep_pessoa" name="cep_pessoa" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="postal-code" required>
-                </div>
-                <div class="campo">
-                    <label for="numero_casa">Número da residência</label>
-                    <input type="text" id="numero_casa" name="numero_casa" maxlength="10" placeholder="Nº da casa" required>
-                </div>
                 <div class="campo campo-completo">
-                    <label for="endereco_pessoa">Endereço localizado pelo CEP</label>
-                    <input type="text" id="endereco_pessoa" name="endereco_pessoa" maxlength="150" readonly required placeholder="O endereço será preenchido automaticamente">
-                    <small id="mensagemCep" aria-live="polite"></small>
+                    <label>Endereço (primeiro endereço de entrega)</label>
+                    <div id="enderecoCadastro"></div>
                 </div>
 
                 <div class="campo campo-completo">
@@ -90,6 +85,20 @@
 
                 <button type="submit" class="botao-confirmar" id="botaoCadastrar">Criar conta</button>
                 <p id="mensagemCadastro" class="mensagem-cadastro" role="status" aria-live="polite"></p>
+            </form>
+
+            <form id="formConfirmacao" class="formulario-confirmacao" hidden novalidate>
+                <p class="aviso-confirmacao">Enviamos um código de 6 dígitos para <strong id="emailConfirmacao"></strong>. Digite-o abaixo para confirmar o seu e-mail e concluir o cadastro.</p>
+                <div class="campo campo-completo">
+                    <label for="codigoConfirmacao">Código de confirmação</label>
+                    <input type="text" id="codigoConfirmacao" class="campo-codigo" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000">
+                </div>
+                <button type="submit" class="botao-confirmar" id="botaoConfirmarCodigo">Confirmar e-mail</button>
+                <div class="acoes-confirmacao">
+                    <button type="button" class="botao-link" id="botaoReenviar">Reenviar código</button>
+                    <button type="button" class="botao-link" id="botaoCorrigir">Corrigir meus dados</button>
+                </div>
+                <p id="mensagemConfirmacao" class="mensagem-cadastro" role="status" aria-live="polite"></p>
             </form>
 
             <p class="link-login">Já possui uma conta? <a href="../login/login.html">Faça login</a></p>

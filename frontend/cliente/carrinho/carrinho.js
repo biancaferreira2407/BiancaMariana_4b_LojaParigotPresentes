@@ -35,21 +35,10 @@ function escaparHTML(valor) {
     })[caractere]);
 }
 
-const EXTENSOES_IMAGEM = ['jpeg', 'png', 'jpg'];
 const IMAGEM_PADRAO = '../../../imagens/silhueta.jpeg';
-const API_IMAGENS = 'http://localhost:3001/imagens';
 
-// onerror das imagens: tenta .jpeg, .png, .jpg e por fim a silhueta.
-function proximaImagem(img) {
-    const tentativa = Number(img.dataset.tentativa || 0) + 1;
-    if (!img.dataset.id || tentativa >= EXTENSOES_IMAGEM.length) {
-        img.onerror = null;
-        img.src = IMAGEM_PADRAO;
-        return;
-    }
-    img.dataset.tentativa = String(tentativa);
-    img.src = `${API_IMAGENS}/${encodeURIComponent(img.dataset.id)}.${EXTENSOES_IMAGEM[tentativa]}`;
-}
+// Sem imagem (ou imagem que não carrega): mostra a silhueta.
+function imagemPadrao(img) { img.onerror = null; img.src = IMAGEM_PADRAO; }
 
 function renderizarCarrinho() {
     const quantidadeTotal = carrinho.reduce((soma, item) => soma + Number(item.quantidade || 0), 0);
@@ -74,10 +63,9 @@ function renderizarCarrinho() {
     itensCarrinho.innerHTML = carrinho.map((item, indice) => `
         <article class="item-carrinho">
             <div class="imagem-item">
-                <img src="${API_IMAGENS}/${encodeURIComponent(item.id_produto)}.${EXTENSOES_IMAGEM[0]}"
-                     data-id="${escaparHTML(item.id_produto)}"
+                <img src="${escaparHTML(item.imagem || IMAGEM_PADRAO)}"
                      alt="${escaparHTML(item.nome)}"
-                     onerror="proximaImagem(this)">
+                     onerror="imagemPadrao(this)">
             </div>
             <div class="dados-item">
                 <h3 class="nome-item">${escaparHTML(item.nome)}</h3>
@@ -152,3 +140,26 @@ window.addEventListener('storage', evento => {
 });
 
 renderizarCarrinho();
+
+// Preços do carrinho podem ter mudado (promoção que começou/terminou): atualiza com os valores atuais da loja.
+// O servidor sempre recalcula o preço no pedido; isto só evita mostrar um total desatualizado.
+async function atualizarPrecosDoCarrinho() {
+    if (!carrinho.length) return;
+    try {
+        const resposta = await fetch('http://localhost:3001/produto/listar');
+        if (!resposta.ok) return;
+        const produtos = (await resposta.json()).produtos || [];
+        let mudou = false;
+        for (const item of carrinho) {
+            const p = produtos.find(x => String(x.id_produto) === String(item.id_produto));
+            if (!p) continue;
+            const atual = Number(p.promocao && p.preco_promocional != null ? p.preco_promocional : p.preco_unitario_produto);
+            if (Number.isFinite(atual) && Math.abs(atual - Number(item.preco)) > 0.001) { item.preco = atual; mudou = true; }
+        }
+        if (mudou) {
+            localStorage.setItem(CHAVE_CARRINHO, JSON.stringify(carrinho));
+            renderizarCarrinho();
+        }
+    } catch (erro) { console.warn('Não foi possível atualizar os preços do carrinho:', erro.message); }
+}
+atualizarPrecosDoCarrinho();

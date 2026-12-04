@@ -11,7 +11,7 @@
     --cor-secundaria: #3498db;
     --cor-secundaria-hover: #2980b9;
     --cor-fundo: #f8f9fa;
-    --cor-texto: #333333;
+    --cor-texto: #322e38;
     --cor-aviso: #e74c3c;
     --cor-borda: #ced4da;
     --cor-branco: #ffffff;
@@ -125,7 +125,7 @@ input[type="button"] {
 #divAviso {
     margin-top: 1.5rem;
     padding: 1rem;
-    background-color: #fce4e4;
+    background-color: #ede6fa;
     color: var(--cor-aviso);
     border-left: 5px solid var(--cor-aviso);
     border-radius: 4px;
@@ -150,7 +150,7 @@ input[type="button"] {
 
 .instrucao-imagem {
     font-size: 0.85rem;
-    color: #666;
+    color: #645d6f;
     margin-bottom: 1rem;
 }
 
@@ -163,7 +163,7 @@ input[type="button"] {
     padding: 5px;
     cursor: pointer;
     transition: border-color 0.3s, transform 0.3s;
-    background-color: #eee;
+    background-color: #eeecf0;
 }
 
 .img-container img:hover {

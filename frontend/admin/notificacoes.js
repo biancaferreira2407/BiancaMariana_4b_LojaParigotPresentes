@@ -66,7 +66,7 @@
         fundo.innerHTML = `
             <div class="ntf-painel" role="dialog" aria-modal="true" aria-label="Notificações">
                 <div class="ntf-topo">
-                    <h2>🔔 Pagamentos para conferir</h2>
+                    <h2>🔔 Avisos de pedidos</h2>
                     <div class="ntf-topo-acoes">
                         <button type="button" class="ntf-btn" id="ntfTodasLidas">Marcar todas como lidas</button>
                         <button type="button" class="ntf-btn ntf-fechar" id="ntfFechar" aria-label="Fechar">&times;</button>
@@ -84,12 +84,36 @@
         });
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && painelAberto) fecharPainel(); });
 
-        document.body.append(sino, toast, fundo);
+        // No menu do admin o sino fica dentro do cabeçalho (#slotNotificacoes); nas outras telas continua flutuante.
+        const slot = document.getElementById('slotNotificacoes');
+        if (slot) {
+            sino.classList.add('ntf-no-cabecalho');
+            sino.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg><span>Notificações</span><span class="ntf-badge" id="ntfBadge">0</span>';
+            badge = sino.querySelector('.ntf-badge');
+            slot.appendChild(sino);
+            document.body.append(toast, fundo);
+        } else {
+            document.body.append(sino, toast, fundo);
+        }
     }
 
     function atualizarBadge(total) {
         badge.textContent = total > 99 ? '99+' : String(total);
         sino.classList.toggle('ntf-tem-novas', total > 0);
+    }
+
+    // Texto do aviso conforme o tipo (pagamento, cancelamento, estorno ou entrega).
+    function mensagemDoAviso(n) {
+        const cliente = `<strong>${esc(n.nome_cliente || 'O cliente')}</strong>`;
+        switch (n.tipo) {
+            case 'pedido_cancelado_cliente': return `${cliente} cancelou este pedido antes da confirmação do pagamento. Os produtos já voltaram ao estoque.`;
+            case 'cancelamento_aceito': return `${cliente} aceitou o cancelamento. O pedido foi cancelado e os produtos voltaram ao estoque (não havia pagamento confirmado).`;
+            case 'cancelamento_recusado': return `${cliente} recusou o cancelamento solicitado. O pedido continua normalmente.`;
+            case 'estorno_pendente': return `${cliente} aceitou o cancelamento e o pagamento já estava confirmado. Faça o estorno em até 24 horas e depois marque “Estorno realizado” em Gerenciar Pedidos > Cancelamentos e estornos.`;
+            case 'estorno_contestado': return `${cliente} informou que NÃO recebeu o estorno. Verifique e marque “Estorno realizado” de novo quando resolver.`;
+            case 'entrega_nao_recebida': return `${cliente} informou que NÃO recebeu a entrega deste pedido. Entre em contato com o cliente.`;
+            default: return `${cliente} informou que realizou o pagamento. Confira as informações no banco/maquininha e confirme com o cliente.`;
+        }
     }
 
     function mostrarToast(titulo, texto) {
@@ -110,10 +134,10 @@
 
             if (primeiraConsulta) {
                 if (d.nao_lidas > 0) {
-                    mostrarToast('Pagamentos para conferir', `Você tem ${d.nao_lidas} aviso(s) não lido(s). Clique para ver.`);
+                    mostrarToast('Avisos de pedidos', `Você tem ${d.nao_lidas} aviso(s) não lido(s). Clique para ver.`);
                 }
             } else if (d.ultimo_id > (ultimoIdVisto ?? 0)) {
-                mostrarToast('Novo pagamento para conferir', 'Um cliente concluiu um pedido. Clique para ver os detalhes.');
+                mostrarToast('Novo aviso de pedido', 'Há uma novidade em um pedido (pagamento, cancelamento, estorno ou entrega). Clique para ver.');
             }
             // Se o painel está aberto e chegou algo novo, atualiza a lista.
             if (painelAberto && d.ultimo_id !== ultimoIdVisto) await carregarLista();
@@ -163,7 +187,7 @@
                 <span class="ntf-titulo">Pedido #${Number(n.id_pedido)} · ${esc(n.nome_cliente || 'Cliente')}</span>
                 <span class="ntf-quando">${esc(formatarQuando(n.criada_em))}</span>
             </div>
-            <p class="ntf-msg"><strong>${esc(n.nome_cliente || 'O cliente')}</strong> informou que realizou o pagamento. Confira as informações no banco/maquininha e confirme com o cliente.</p>
+            <p class="ntf-msg">${mensagemDoAviso(n)}</p>
 
             <div class="ntf-bloco"><h3>Produtos</h3><ul>${itensProdutos}</ul></div>
             <div class="ntf-bloco"><h3>Embrulho</h3>${blocoEmbrulho}</div>

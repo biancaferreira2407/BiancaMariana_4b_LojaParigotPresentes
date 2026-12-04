@@ -15,11 +15,16 @@ const pessoasTableBody = document.getElementById('pessoasTableBody');
 const messageContainer = document.getElementById('messageContainer');
 const inputNome = document.getElementById('nome_pessoa');
 const inputTelefone = document.getElementById('telefone_pessoa');
-const inputCep = document.getElementById('cep_pessoa');
-const inputNumeroCasa = document.getElementById('numero_casa');
-const inputEndereco = document.getElementById('endereco_pessoa');
-const mensagemCepPessoa = document.getElementById('mensagemCepPessoa');
-let dadosCepPessoa = null;
+// Endereços: o 1º endereço é informado ao incluir; depois a pessoa pode ter quantos precisar (alterar).
+const formEnderecoPessoa = EnderecoForm.criar(document.getElementById('enderecoPessoaCampos'), { api: API_BASE_URL });
+const formEnderecoGerencia = EnderecoForm.criar(document.getElementById('enderecoGerenciaCampos'), { api: API_BASE_URL });
+const blocoEnderecoNovo = document.getElementById('blocoEnderecoNovo');
+const blocoEnderecosPessoa = document.getElementById('blocoEnderecosPessoa');
+const listaEnderecosPessoa = document.getElementById('listaEnderecosPessoa');
+const btnNovoEnderecoPessoa = document.getElementById('btnNovoEnderecoPessoa');
+const formEnderecoGerenciaEl = document.getElementById('formEnderecoGerencia');
+let enderecosPessoa = [];
+let enderecoPessoaEmEdicao = null;
 
 // Mesma regra do backend: DDD + número (10 dígitos fixo / 11 celular começando com 9).
 function telefoneValido(valor) {
@@ -64,34 +69,83 @@ function formatarNomeAdmin(valor) {
         .toLocaleLowerCase('pt-BR').replace(/(^|\s)(\p{L})/gu, (m, espaco, letra) => espaco + letra.toLocaleUpperCase('pt-BR'));
 }
 inputNome.addEventListener('input', function () { this.value = formatarNomeAdmin(this.value); });
-inputCep.addEventListener('input', () => {
-    const cep = inputCep.value.replace(/\D/g, '').slice(0, 8);
-    inputCep.value = cep.length > 5 ? `${cep.slice(0,5)}-${cep.slice(5)}` : cep;
-    dadosCepPessoa = null; inputEndereco.value = '';
-    if (cep.length === 8) consultarCepPessoa(cep);
-});
-// Só aceita CEPs de Campo Mourão - PR (código IBGE 4104303).
-function cepDeCampoMourao(dados) {
-    if (dados.ibge) return String(dados.ibge) === '4104303';
-    const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
-    return semAcento(dados.localidade) === 'campo mourao' && String(dados.uf || '').toUpperCase() === 'PR';
-}
-async function consultarCepPessoa(cep) {
-    mensagemCepPessoa.textContent = 'Consultando CEP...';
+// ---- Endereços da pessoa ----
+async function carregarEnderecosPessoa(cpf) {
     try {
-        const resposta = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+        const resposta = await fetch(`${API_BASE_URL}/endereco/pessoa/${cpf}`);
         const dados = await resposta.json();
-        if (!resposta.ok || dados.erro) throw new Error('CEP não encontrado.');
-        if (!cepDeCampoMourao(dados)) throw new Error('Só é possível cadastrar endereços de Campo Mourão - PR.');
-        dadosCepPessoa = dados;
-        inputEndereco.value = [dados.logradouro, inputNumeroCasa.value.trim(), dados.bairro, `${dados.localidade}/${dados.uf}`].filter(Boolean).join(', ');
-        mensagemCepPessoa.textContent = 'Endereço encontrado.';
-    } catch (erro) { dadosCepPessoa = null; mensagemCepPessoa.textContent = erro.message; }
+        enderecosPessoa = resposta.ok && dados.sucesso ? dados.enderecos : [];
+    } catch (erro) { console.error('Erro ao carregar endereços:', erro); enderecosPessoa = []; }
 }
-inputNumeroCasa.addEventListener('input', () => {
-    if (dadosCepPessoa) inputEndereco.value = [dadosCepPessoa.logradouro, inputNumeroCasa.value.trim(), dadosCepPessoa.bairro, `${dadosCepPessoa.localidade}/${dadosCepPessoa.uf}`].filter(Boolean).join(', ');
+
+function renderizarEnderecosPessoa(editavel) {
+    blocoEnderecoNovo.hidden = true;
+    blocoEnderecosPessoa.hidden = false;
+    btnNovoEnderecoPessoa.hidden = !editavel;
+    if (!editavel) formEnderecoGerenciaEl.hidden = true;
+    listaEnderecosPessoa.innerHTML = enderecosPessoa.length ? enderecosPessoa.map(e => `
+        <div class="endereco-pessoa-item">
+            <span>${escapeHtml(e.texto)}</span>
+            ${editavel ? `<span class="endereco-pessoa-acoes">
+                <button type="button" class="btn-secondary" data-editar-endereco="${e.id_endereco}">Editar</button>
+                <button type="button" class="btn-danger" data-excluir-endereco="${e.id_endereco}">Excluir</button></span>` : ''}
+        </div>`).join('') : '<p>Nenhum endereço cadastrado.</p>';
+}
+
+function esconderBlocosEndereco() {
+    blocoEnderecoNovo.hidden = true;
+    blocoEnderecosPessoa.hidden = true;
+    formEnderecoGerenciaEl.hidden = true;
+    enderecosPessoa = [];
+    enderecoPessoaEmEdicao = null;
+}
+
+function abrirFormEnderecoGerencia(endereco) {
+    enderecoPessoaEmEdicao = endereco ? endereco.id_endereco : null;
+    document.getElementById('tituloEnderecoGerencia').textContent = endereco ? 'Editar endereço' : 'Novo endereço';
+    if (endereco) formEnderecoGerencia.preencher(endereco); else formEnderecoGerencia.limpar();
+    formEnderecoGerenciaEl.hidden = false;
+    formEnderecoGerencia.focar();
+}
+
+btnNovoEnderecoPessoa.addEventListener('click', () => abrirFormEnderecoGerencia(null));
+document.getElementById('btnCancelarEnderecoPessoa').addEventListener('click', () => { formEnderecoGerenciaEl.hidden = true; formEnderecoGerencia.limpar(); });
+
+document.getElementById('btnSalvarEnderecoPessoa').addEventListener('click', async () => {
+    const dados = formEnderecoGerencia.obterDados();
+    if (!dados) return;
+    try {
+        const url = enderecoPessoaEmEdicao ? `${API_BASE_URL}/endereco/pessoa/${currentPersonId}/${enderecoPessoaEmEdicao}` : `${API_BASE_URL}/endereco/pessoa/${currentPersonId}`;
+        const resposta = await fetch(url, { method: enderecoPessoaEmEdicao ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) });
+        const resultado = await resposta.json();
+        if (!resposta.ok) throw new Error(resultado.mensagem || 'Não foi possível salvar o endereço.');
+        formEnderecoGerenciaEl.hidden = true; formEnderecoGerencia.limpar();
+        await carregarEnderecosPessoa(currentPersonId);
+        renderizarEnderecosPessoa(true);
+        carregarPessoas();
+        mostrarMensagem(resultado.mensagem || 'Endereço salvo.', 'success');
+    } catch (erro) { mostrarMensagem(erro.message, 'error'); }
 });
 
+listaEnderecosPessoa.addEventListener('click', async evento => {
+    const editar = evento.target.closest('[data-editar-endereco]');
+    const excluir = evento.target.closest('[data-excluir-endereco]');
+    if (editar) {
+        const e = enderecosPessoa.find(x => String(x.id_endereco) === editar.dataset.editarEndereco);
+        if (e) abrirFormEnderecoGerencia(e);
+    } else if (excluir) {
+        if (!confirm('Excluir este endereço?')) return;
+        try {
+            const resposta = await fetch(`${API_BASE_URL}/endereco/pessoa/${currentPersonId}/${excluir.dataset.excluirEndereco}`, { method: 'DELETE' });
+            const resultado = await resposta.json();
+            if (!resposta.ok) throw new Error(resultado.mensagem || 'Não foi possível excluir o endereço.');
+            await carregarEnderecosPessoa(currentPersonId);
+            renderizarEnderecosPessoa(true);
+            carregarPessoas();
+            mostrarMensagem(resultado.mensagem || 'Endereço excluído.', 'success');
+        } catch (erro) { mostrarMensagem(erro.message, 'error'); }
+    }
+});
 
 inputTelefone.addEventListener('input', function () {
     this.value = mascararTelefone(this.value);
@@ -132,6 +186,10 @@ function limparFormulario() {
     document.getElementById('checkboxCliente').checked = false;
     document.getElementById('renda_cliente').value = '';
     document.getElementById('data_cadastro_cliente').value = '';
+
+    formEnderecoPessoa.limpar();
+    formEnderecoGerencia.limpar();
+    esconderBlocosEndereco();
 }
 
 function mostrarBotoes(btBuscar, btIncluir, btAlterar, btExcluir, btSalvar, btCancelar) {
@@ -267,10 +325,8 @@ async function preencherFormulario(pessoa) {
     } else {
         document.getElementById('data_nascimento').value = '';
     }
-    document.getElementById('endereco_pessoa').value = pessoa.endereco_pessoa || '';
-    inputCep.value = pessoa.cep_pessoa ? `${String(pessoa.cep_pessoa).slice(0,5)}-${String(pessoa.cep_pessoa).slice(5)}` : '';
-    inputNumeroCasa.value = (pessoa.endereco_pessoa || '').match(/,\s*(\d+[A-Za-z]?)\s*-/)?.[1] || '';
-    dadosCepPessoa = null;
+    await carregarEnderecosPessoa(pessoa.cpf_pessoa);
+    renderizarEnderecosPessoa(false); // só consulta; os botões de editar aparecem em "Alterar"
     inputTelefone.value = mascararTelefone(pessoa.telefone_pessoa);
     document.getElementById('email_pessoa').value = pessoa.email_pessoa || '';
 
@@ -307,7 +363,8 @@ async function incluirPessoa() {
     limparFormulario();
     searchId.value = currentPersonId;
     bloquearCampos(true);
-
+    blocoEnderecosPessoa.hidden = true;
+    blocoEnderecoNovo.hidden = false;
 
     mostrarBotoes(false, false, false, false, true, true);
     document.getElementById('nome_pessoa').focus();
@@ -317,7 +374,7 @@ async function incluirPessoa() {
 async function alterarPessoa() {
     mostrarMensagem('Digite os dados!', 'success');
     bloquearCampos(true);
-
+    renderizarEnderecosPessoa(true);
 
     mostrarBotoes(false, false, false, false, true, true);
     document.getElementById('nome_pessoa').focus();
@@ -342,14 +399,14 @@ async function salvarOperacao() {
         cpf_pessoa: cpf,
         nome_pessoa: formData.get('nome_pessoa'),
         data_nascimento_pessoa: converterDataParaISO(formData.get('data_nascimento')) || null,
-        cep_pessoa: String(formData.get('cep_pessoa') || '').replace(/\D/g, ''),
-        endereco_pessoa: formData.get('endereco_pessoa'),
         telefone_pessoa: String(formData.get('telefone_pessoa') || '').replace(/\D/g, ''),
         email_pessoa: formData.get('email_pessoa')
     };
 
-    if (operacao === 'incluir' && (!/^\d{8}$/.test(pessoa.cep_pessoa) || !inputNumeroCasa.value.trim() || !pessoa.endereco_pessoa)) {
-        mostrarMensagem('Informe um CEP válido e o número da residência.', 'warning'); inputCep.focus(); return;
+    if (operacao === 'incluir') {
+        const enderecoNovo = formEnderecoPessoa.obterDados();
+        if (!enderecoNovo) { mostrarMensagem('Preencha o endereço: CEP, número, rua, bairro, cidade e estado.', 'warning'); return; }
+        pessoa.endereco = enderecoNovo;
     }
     pessoa.nome_pessoa = formatarNomeAdmin(pessoa.nome_pessoa);
     if (cpf.length !== 11) {
@@ -572,9 +629,8 @@ function renderizarTabelaPessoas(pessoas) {
                 </button>
             </td>
             <td>${escapeHtml(pessoa.nome_pessoa)}</td>
-            <td>${escapeHtml(pessoa.cep_pessoa || '')}</td>
             <td>${formatarData(pessoa.data_nascimento_pessoa)}</td>
-            <td>${escapeHtml(pessoa.endereco_pessoa)}</td>
+            <td>${(pessoa.enderecos || []).map(e => escapeHtml(e.texto)).join('<br>') || '-'}</td>
             <td>${escapeHtml(mascararTelefone(pessoa.telefone_pessoa) || '-')}</td>
             <td>${pessoa.senha_pendente ? 'Pendente (1º acesso)' : 'Definida'}</td>
             <td>${escapeHtml(pessoa.email_pessoa)}</td>

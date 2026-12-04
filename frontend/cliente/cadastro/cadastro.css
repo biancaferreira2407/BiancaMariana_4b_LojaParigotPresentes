@@ -1,12 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 
 :root {
-    --rosa: #CC6060;
-    --rosa-escuro: #B94F58;
-    --fundo: #FFFBF6;
-    --marrom: #4D3328;
-    --texto: #734C37;
-    --linha: #F0D5C9;
+    --rosa: #6f58a8;
+    --rosa-escuro: #574389;
+    --fundo: #f7fefb;
+    --marrom: #342a4b;
+    --texto: #4a3a70;
+    --linha: #d8cbee;
     --branco: #FFFFFF;
 }
 
@@ -21,8 +21,8 @@ body {
     font-family: 'Poppins', 'Segoe UI', sans-serif;
     color: var(--texto);
     background:
-        radial-gradient(circle at 12% 15%, rgba(242, 191, 170, .35), transparent 28%),
-        radial-gradient(circle at 88% 85%, rgba(204, 96, 96, .12), transparent 30%),
+        radial-gradient(circle at 12% 15%, rgba(197, 174, 238, .35), transparent 28%),
+        radial-gradient(circle at 88% 85%, rgba(111, 88, 168, .12), transparent 30%),
         var(--fundo);
 }
 
@@ -33,7 +33,7 @@ body {
     border: 1px solid var(--linha);
     border-radius: 22px;
     background: rgba(255, 255, 255, .97);
-    box-shadow: 0 16px 45px rgba(77, 51, 40, .10);
+    box-shadow: 0 16px 45px rgba(52, 42, 75, .10);
 }
 
 .marca {
@@ -72,7 +72,7 @@ body {
     text-transform: uppercase;
 }
 .introducao h1 { margin: 0; color: var(--marrom); font-size: 1.7rem; }
-.descricao { margin: 7px 0 0; color: #987D70; font-size: .88rem; }
+.descricao { margin: 7px 0 0; color: #7d7296; font-size: .88rem; }
 
 .formulario-cadastro {
     display: grid;
@@ -92,14 +92,14 @@ body {
     border-radius: 10px;
     outline: none;
     color: var(--marrom);
-    background: #FFFEFC;
+    background: #fcfffe;
     font: inherit;
     font-size: .86rem;
     transition: border-color .2s, box-shadow .2s;
 }
 
-.campo input::placeholder { color: #B49B8E; }
-.campo input:focus { border-color: var(--rosa); box-shadow: 0 0 0 3px rgba(204, 96, 96, .12); }
+.campo input::placeholder { color: #9a90b2; }
+.campo input:focus { border-color: var(--rosa); box-shadow: 0 0 0 3px rgba(111, 88, 168, .12); }
 .campo input[type="date"] { color: var(--texto); }
 
 .campo-senha { position: relative; display: flex; align-items: center; }
@@ -111,7 +111,7 @@ body {
     place-items: center;
     padding: 5px;
     border: 0;
-    color: #A98C7E;
+    color: #8c80a7;
     background: transparent;
     cursor: pointer;
 }
@@ -161,3 +161,12 @@ body {
     .campo-completo, .botao-confirmar, .mensagem-cadastro { grid-column: 1; }
     .introducao h1 { font-size: 1.45rem; }
 }
+
+/* Etapa de confirmação do e-mail */
+.formulario-cadastro[hidden], .formulario-confirmacao[hidden] { display: none; }
+.formulario-confirmacao { display: grid; gap: 16px; }
+.aviso-confirmacao { margin: 0; line-height: 1.5; }
+.campo-codigo { text-align: center; font-size: 1.6rem; letter-spacing: 10px; font-weight: 700; }
+.acoes-confirmacao { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.botao-link { background: none; border: none; padding: 4px 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; font-size: .92rem; }
+.botao-link:disabled { opacity: .55; cursor: not-allowed; text-decoration: none; }
