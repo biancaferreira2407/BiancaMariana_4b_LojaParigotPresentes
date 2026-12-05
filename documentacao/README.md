@@ -102,12 +102,6 @@ Esse é o **script único consolidado**: cria todas as tabelas, índices, módul
 
 > ⚠️ O script **apaga e recria** as tabelas. Não execute em um banco que contenha dados que você queira manter.
 
-Em seguida, confira se o e-mail do usuário coringa no banco é `biancamariana2009@gmail.com` (o script grava `biancamariana@gmail.com`). Se for preciso, corrija com:
-
-```sql
-UPDATE pessoa
-   SET email_pessoa = 'biancamariana2009@gmail.com'
- WHERE cpf_pessoa = '12381980903';
 ```
 
 ### 3. Configurar o `.env`
