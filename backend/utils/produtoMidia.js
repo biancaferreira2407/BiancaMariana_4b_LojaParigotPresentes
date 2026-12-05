@@ -53,32 +53,50 @@ async function garantirEstrutura() {
 }
 
 async function sincronizarArquivosComBanco() {
+    // Os arquivos em disco são a fonte da verdade: o nome do arquivo é o id_imagem
+    // e a pasta é o id_produto. O dump do banco pode trazer linhas com ids/extensões
+    // diferentes dos arquivos, então corrige essas linhas em vez de ignorá-las.
     const produtos = await query('SELECT id_produto FROM public.produto');
-    const idsProdutos = new Set(produtos.rows.map(p => String(p.id_produto)));
-    let vinculadas = 0;
+    let ajustadas = 0;
+    const idsEncontrados = [];
 
-    for (const idProduto of idsProdutos) {
-        const pasta = pastaDoProduto(idProduto);
+    for (const { id_produto } of produtos.rows) {
+        const pasta = pastaDoProduto(id_produto);
         if (!fs.existsSync(pasta)) continue;
 
+        const arquivos = [];
         for (const nomeArquivo of fs.readdirSync(pasta)) {
             const correspondencia = nomeArquivo.match(/^(\d+)\.(jpeg|jpg|png|webp)$/i);
             if (!correspondencia) continue;
-
             const idImagem = Number(correspondencia[1]);
-            const extensao = correspondencia[2].toLowerCase();
             if (!Number.isSafeInteger(idImagem) || idImagem <= 0) continue;
+            arquivos.push({ idImagem, extensao: correspondencia[2].toLowerCase() });
+        }
+        arquivos.sort((a, b) => a.idImagem - b.idImagem);
 
+        for (let ordem = 0; ordem < arquivos.length; ordem++) {
+            const { idImagem, extensao } = arquivos[ordem];
+            idsEncontrados.push(idImagem);
             const resultado = await query(
                 `INSERT INTO public.imagens (id_imagem, id_produto, extensao, ordem)
-                 SELECT $1, $2, $3, $4
-                 WHERE NOT EXISTS (
-                     SELECT 1 FROM public.imagens WHERE id_imagem = $1
-                 )
+                 VALUES ($1, $2, $3, $4)
+                 ON CONFLICT (id_imagem) DO UPDATE
+                    SET id_produto = EXCLUDED.id_produto, extensao = EXCLUDED.extensao
+                    WHERE public.imagens.id_produto <> EXCLUDED.id_produto OR public.imagens.extensao <> EXCLUDED.extensao
                  RETURNING id_imagem`,
-                [idImagem, Number(idProduto), extensao, idImagem]
+                [idImagem, Number(id_produto), extensao, ordem]
             );
-            if (resultado.rowCount) vinculadas++;
+            if (resultado.rowCount) ajustadas++;
+        }
+    }
+
+    // Remove linhas que apontam para arquivos que não existem (ficariam como imagem quebrada).
+    let removidas = 0;
+    const todas = await query('SELECT id_imagem, id_produto, extensao FROM public.imagens');
+    for (const linha of todas.rows) {
+        if (!fs.existsSync(arquivoDaImagem(linha.id_produto, linha.id_imagem, linha.extensao))) {
+            await query('DELETE FROM public.imagens WHERE id_imagem = $1', [linha.id_imagem]);
+            removidas++;
         }
     }
 
@@ -89,8 +107,21 @@ async function sincronizarArquivosComBanco() {
         EXISTS (SELECT 1 FROM public.imagens)
     )`);
 
-    if (vinculadas) {
-        console.log(`🖼️  ${vinculadas} imagem(ns) existente(s) vinculada(s) aos produtos no banco de dados.`);
+    // Fotos das categorias: imagens/imagensCategoria/<id_categoria>.<ext>
+    let categorias = 0;
+    const cats = await query('SELECT id_categoria, imagem_extensao FROM public.categoria');
+    for (const { id_categoria, imagem_extensao } of cats.rows) {
+        const extensao = ['jpeg', 'jpg', 'png', 'webp'].find(e => fs.existsSync(arquivoDaCategoria(id_categoria, e)));
+        if (extensao && extensao !== imagem_extensao) {
+            await query('UPDATE public.categoria SET imagem_extensao = $2 WHERE id_categoria = $1', [id_categoria, extensao]);
+            categorias++;
+        } else if (!extensao && imagem_extensao) {
+            await query('UPDATE public.categoria SET imagem_extensao = NULL WHERE id_categoria = $1', [id_categoria]);
+        }
+    }
+
+    if (ajustadas || removidas || categorias) {
+        console.log(`🖼️  Imagens sincronizadas com o banco: ${ajustadas} de produto ajustada(s), ${removidas} removida(s) sem arquivo, ${categorias} categoria(s) com foto.`);
     }
 }
 
