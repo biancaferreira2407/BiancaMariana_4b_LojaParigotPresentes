@@ -1,96 +1,214 @@
-# Revisão do projeto Parigot Presentes — o que foi alterado
+# Mudanças feitas após o prazo
 
-## PIX real (tela "Revisão do pedido")
-- Novo arquivo `frontend/cliente/pix/pix.js`: gera o **PIX Copia e Cola** no padrão BR Code (EMV) do Banco Central, com CRC16, e desenha o **QR Code** (mesmo texto).
-- Chave: `+5544997115742` (telefone). Favorecido no código: `BIANCA MARIANA R FERREIRA`
-  (o campo aceita no máximo 25 caracteres; o app do banco mostra o nome completo cadastrado na chave). Cidade: `GOIOERE`.
-- Valor = valor do PIX validado pelo servidor; identificador (txid) = `PEDIDO<número>`.
-- Para trocar chave/nome/cidade: edite só `CONFIG_PIX` no início de `pix.js`.
-- O PIX estático **não avisa o site** quando o pagamento é feito: a confirmação é manual (extrato do banco).
-- Removido o código PIX antigo/morto de `formaPagamento.js/.html` e o texto "simulação" do PIX.
+Projeto: **Parigot Presentes** (loja virtual com área do cliente e painel administrativo).
 
-## Segurança
-- As rotas administrativas (pessoas, funcionários, clientes, cargos, formas de pagamento, devoluções, pedidos, CRUD de produto/categoria/unidade) **não exigiam login**. Agora exigem token de funcionário (`exigirAdmin`). Continuam públicas: listar produtos/categorias/unidades (vitrine), cadastro, login, recuperação de senha.
-- Telas admin: `frontend/admin/auth-admin.js` exige login admin e envia o token em todas as chamadas; botão **Sair** no menu.
-- Upload de imagem: ID validado como inteiro (evitava caminho tipo `../../`), limite de 5 MB e só imagens.
-- Login: e-mail sem diferenciar maiúsculas/minúsculas. E-mail duplicado agora é barrado (conta, admin) e o SQL ganhou índice único.
+Este documento lista o que foi criado ou alterado depois da data de entrega. As mudanças estão em três grupos: novos módulos, melhorias em módulos existentes e o visual.
 
-## Bugs corrigidos
-- **Novo pedido (admin)** estava quebrado (enviava para a rota/formato do cliente). Criada `POST /pedido/admin`.
-- Detalhes do pedido no admin mostravam "valor pago" R$ 0,00.
-- **Devoluções**: excluir uma devolução "Defeito" descontava estoque indevidamente; editar o motivo não ajustava estoque. Motivo validado (Pessoal/Defeito).
-- Revisão do pedido: com crédito **e** débito os formulários tinham `id` duplicado e o botão "Concluir pedido" nunca aparecia.
-- Datas: `DATE` do banco volta como texto `AAAA-MM-DD` (evita aparecer um dia antes); "hoje" usa fuso local.
-- Vitrine mostrava a silhueta após o admin enviar nova imagem (extensão fixa por produto).
-- Carrinho/vitrine respeitam o estoque; produto sem estoque fica indisponível.
-- Preferência "entrega" escolhida antes do login era salva no lugar errado e se perdia.
-- Excluir produto/validações de produto, pessoa e cliente com mensagens corretas (409 se o produto já está em pedidos).
-- Removida rota morta `/cliente/abrirCrudCliente`.
+---
 
-## Para rodar
-1. `npm install` na pasta do projeto (o `node_modules` não foi incluído).
-2. Banco já existente: rode `CREATE UNIQUE INDEX ux_pessoa_email ON pessoa (LOWER(email_pessoa));` (se houver e-mails repetidos, corrija antes). Banco novo: use `documentacao/DW_proj_4B.sql`.
-3. `backend/.env` (modelo em `backend/.env.example`) e `node backend/server.js`.
+## 1. Resumo
 
-## Ainda recomendado (não alterado)
-- **Senhas estão em texto puro** no banco (`senha_pessoa VARCHAR(50)`). O ideal é guardar hash (bcrypt/scrypt), o que exige mudar a coluna e migrar as senhas.
-- O `.env` veio dentro do ZIP com senha do banco e do Gmail: troque essas senhas e não envie o arquivo a terceiros.
+| # | Mudança | Tipo |
+|---|---------|------|
+| 1 | Promoções | Novo módulo |
+| 2 | Histórico de movimentações | Novo módulo |
+| 3 | Avaliações (comentários) | Novo módulo |
+| 4 | Controle de estoque | Novo módulo |
+| 5 | Imagem de categoria | Melhoria |
+| 6 | Mais de uma imagem por produto | Melhoria |
+| 7 | Cancelamento de pedido (com estorno) | Melhoria |
+| 8 | Novo CSS em todo o projeto | Visual |
 
-## Acesso por cargo (funcionários)
-- O funcionário só acessa os módulos marcados no **cargo** dele (tela Cargos -> `cargo_has_tabela`). Cargo sem módulos = menu vazio com aviso.
-- Servidor: `exigirModulo(...)` (em `authMiddleware.js`) lê o cargo no banco **a cada chamada**; mudar o cargo/permissões vale na hora e funcionário excluído perde o acesso. Resposta 403 com `moduloNegado: true`.
-- Módulo -> telas/API: `pedidos` (novo pedido, realizados, gerenciar, notificações), `devolucoes`, `cargos`, `pessoas`, `produtos`, `categorias`, `unidade_medida`, `formas_pagamento`; `clientes` e `funcionarios` controlam só a API (não há menu próprio).
-- Dependências entre telas: Pessoas usa as APIs de cliente/funcionário/lista de cargos; Novo pedido lê as listas de clientes, funcionários e formas de pagamento; Devoluções lê o detalhe do pedido. Essas leituras ficam liberadas para o módulo que depende delas.
-- Front: login guarda `permissoes`; `auth-admin.js` bloqueia a tela sem o módulo (volta ao menu); `menu.js` esconde os cards sem acesso e se atualiza via `GET /login/permissoes`.
-- Banco: `documentacao/migracao_permissoes_cargo.sql` (bancos existentes) e permissões de Gerente/Diretor no `DW_proj_4B.sql`.
+Todas as tabelas e colunas novas são criadas automaticamente quando o servidor inicia (`CREATE TABLE IF NOT EXISTS` e `ADD COLUMN IF NOT EXISTS`). Os scripts da pasta `documentacao/` são opcionais, para quem preferir aplicar as mudanças à mão.
 
-## Ajustes na loja (cliente)
-- Busca de produtos ignora acentos e maiúsculas ("cafe" encontra "Café", "acucar" encontra "Açúcar").
-- Produtos sem estoque aparecem bloqueados na vitrine (selo "Esgotado", sem abrir detalhes nem ir ao carrinho).
-- O botão do carrinho mostra a quantidade de itens (soma das unidades) e acompanha mudanças feitas na tela do carrinho.
-- Carrinho: o "Remover" de cada item virou um ícone de lixeira.
-- Revisão do pedido: o botão bloqueado "Registrando pedido..." deixava de sumir porque o CSS anulava o atributo `hidden`; agora o botão é removido após registrar e `[hidden]` vale na página.
-- Ícone da conta abre um menu com "Meu perfil" e "Sair da conta" (encerra a sessão; o carrinho continua salvo no navegador).
+---
 
-## Login e criar conta
-- Senha com no mínimo **6** caracteres (antes 8), no cadastro e também na redefinição de senha ("Esqueci minha senha"), para as duas telas seguirem a mesma regra. Servidor: entre 6 e 50.
-- Nome: só letras (com acentos) e espaços; a 1ª letra de cada palavra vira maiúscula enquanto digita ("joão da silva" -> "João Da Silva"). Regra única em `backend/utils/nome.js`, usada no cadastro e na tela Minha conta (o servidor também valida e formata).
-- Ao criar a conta, o cliente vai direto para o login, que mostra "Conta criada com sucesso!" e já preenche o e-mail.
+## 2. Novos módulos
 
-## Loja (cliente)
-- Barra de navegação ganhou o botão "Produtos" (volta para a vitrine, sem filtros, de qualquer ponto, inclusive de Pedidos realizados/Devoluções).
-- Categorias: "todas" em minúsculas e frase "Explore por categoria" removida.
+### 2.1 Promoções
 
+Permite à loja criar descontos percentuais por período e aplicá-los a produtos escolhidos.
 
-## Revisão do ADMIN, cadastro por CEP e apresentação da loja
-- Corrigido o caminho do botão **Voltar ao Menu** na tela de Cargos. Os 10 links administrativos de retorno foram verificados e todos apontam para `frontend/admin/menu/menu.html`.
-- No ADMIN, os campos de nome aceitam letras (incluindo acentos) e espaços, e formatam a primeira letra de cada palavra em maiúscula. A API também valida e normaliza o nome.
-- CPF, identificadores numéricos e quantidades recebem somente dígitos no navegador; campos monetários continuam aceitando casas decimais. O identificador da unidade de medida foi preservado como texto porque pode ser uma sigla (por exemplo, KG).
-- No cadastro de pessoa do ADMIN e no cadastro de conta do cliente, o CEP é consultado automaticamente pelo ViaCEP. O usuário informa apenas o número da residência; rua, bairro, cidade e UF são preenchidos a partir do CEP e salvos em `endereco_pessoa`. O CEP de oito dígitos também é armazenado em `pessoa.cep_pessoa`.
-- A tela de pessoas do ADMIN agora mostra também o CEP.
-- Na vitrine, clicar na marca/nome Parigot Presentes abre uma apresentação da loja com o endereço: Rua Eucalipto, nº 64, Conjunto Parigot de Souza, Campo Mourão – PR.
-- O endereço de entrega continua somente para leitura no fluxo de compra. Além disso, o backend ignora qualquer endereço enviado pelo navegador e recupera o endereço diretamente do cadastro associado ao cliente autenticado.
+**Banco de dados**
+- `promocao`: nome, descrição, `desconto_percentual` (maior que 0 e no máximo 90), `data_inicio`, `data_fim` e `ativa`. Há uma regra garantindo que a data final não seja anterior à inicial.
+- `promocao_produto`: liga cada promoção aos produtos que participam (relação muitos-para-muitos).
+- Novo módulo `promocoes` no menu do admin. Os cargos que já gerenciavam categorias passaram a gerenciar promoções.
 
-### Atualização necessária do banco existente
-Execute uma vez `documentacao/migracao_cep_endereco.sql` no banco já utilizado. Em banco novo, a coluna `cep_pessoa` já está no `documentacao/DW_proj_4B.sql`. Cadastros antigos ficam com CEP nulo até que o CEP seja preenchido/atualizado; os novos cadastros passam a exigir CEP válido.
+**Backend**
+- Rotas em `/promocao`:
+  - `GET /vigentes`: pública, usada pela vitrine para mostrar o desconto.
+  - `GET /`, `GET /:id`, `POST /`, `PUT /:id`, `DELETE /:id`: restritas ao admin com permissão no módulo `promocoes`.
+- Arquivos: `promocaoController.js`, `promocaoRoutes.js` e `utils/promocao.js`.
 
-### Validações realizadas nesta revisão
-- Todos os arquivos JavaScript passaram por `node --check`.
-- Os links locais das páginas ADMIN foram verificados; nenhum destino de link ficou inexistente.
-- Não foi possível testar visualmente cada tela em um navegador nem executar consultas no banco real deste ambiente. Após aplicar a migração, teste um cadastro novo tanto pelo ADMIN quanto pela tela Criar conta.
+**Frontend**
+- Tela de administração em `frontend/admin/promocao/`.
+- Na vitrine do cliente, o produto em promoção mostra um selo com o desconto (por exemplo, `-20%`).
 
-## Histórico, ranking de vendas e avaliações de produtos
+Script opcional: `migracao_promocoes.sql`.
 
-- Novo módulo administrativo em `frontend/admin/relatorios/relatorios.html`, acessível pelo menu de ADMIN (permissão de pedidos).
-- Histórico de movimentações: registra operações autenticadas de inclusão, alteração e exclusão após resposta bem-sucedida, mostrando data/hora, descrição da rota/ação, nome e CPF da pessoa. Não armazena senhas, tokens ou corpos das requisições.
-- Ranking: soma unidades e valores de pedidos com pagamento confirmado, excluindo pedidos devolvidos.
-- Comentários: clientes autenticados podem avaliar de 1 a 5 estrelas e escrever até 1.500 caracteres. Cada cliente mantém uma avaliação por produto; ao enviar outra, a avaliação anterior daquele produto é atualizada.
-- Os textos e autores dos comentários são enviados somente à rota administrativa. A vitrine pública recebe apenas média e quantidade de avaliações por produto.
-- Para banco existente, executar `documentacao/migracao_historico_comentarios.sql` uma vez. Para banco novo, as tabelas também estão no final de `documentacao/DW_proj_4B.sql`.
-- O servidor cria a tabela de histórico automaticamente ao iniciar. A tabela `comentarios` precisa existir antes de carregar a vitrine; execute a migração no banco existente.
+### 2.2 Histórico de movimentações
 
-## Senha criada pela própria pessoa (primeiro acesso)
-- Admin (tela Pessoa) não define mais senha: a pessoa é gravada com `senha_pessoa = NULL`. A listagem mostra "Pendente (1º acesso)" ou "Definida". O admin também não altera senhas na edição.
-- Login: se o e-mail existe mas não tem senha, o servidor responde `primeiroAcesso: true` e o front leva para `esqueciSenha.html?primeiroAcesso=1&email=...`.
-- Essa tela envia sozinha o código de 6 dígitos por e-mail (mesmo fluxo/tabela `recuperacao_senha` do "esqueci senha": validade de 10 min, 5 tentativas), a pessoa confirma o código e cria a senha. O e-mail do código tem texto próprio para primeiro acesso.
-- Não precisa de migração: `senha_pessoa` já aceita NULL.
+Registra quem alterou o quê no sistema, para consulta e auditoria.
+
+**Como funciona**
+- O middleware `registrarMovimentacao.js` observa todas as requisições `POST`, `PUT`, `PATCH` e `DELETE` feitas por um usuário autenticado.
+- Só grava quando a operação terminou com sucesso (status abaixo de 400).
+- Cada registro guarda o CPF de quem fez, a descrição (por exemplo, "Atualizou uma informação em produto / 5"), o método, a rota e a data e hora.
+- Senhas, tokens e o corpo das requisições **não** são armazenados.
+
+**Banco de dados**
+- Tabela `historico_movimentacao`, com índices por data e por CPF.
+
+Script opcional: `migracao_historico_comentarios.sql`.
+
+### 2.3 Avaliações
+
+O cliente avalia os produtos que comprou com nota e comentário.
+
+**Regras**
+- Nota de 1 a 5.
+- Texto de 1 a 1500 caracteres.
+- Cada cliente avalia cada produto uma única vez (restrição `uq_comentario_cliente_produto`).
+- Se o cliente ou o produto for excluído, as avaliações dele são removidas junto.
+
+**Backend**
+- Rotas em `/comentario`:
+  - `GET /avaliacoes`: pública.
+  - `POST /`: apenas cliente logado.
+  - `GET /admin`: listagem para a equipe da loja.
+- A listagem de produtos agora devolve também `media_avaliacao` e `qtd_avaliacoes`.
+
+**Banco de dados**
+- Tabela `comentarios`.
+
+### 2.4 Controle de estoque
+
+Dá visibilidade e histórico ao estoque, que antes era só uma quantidade no produto.
+
+**Banco de dados**
+- Nova coluna `produto.estoque_minimo_produto` (padrão 5), usada para alertar estoque baixo.
+- Tabela `movimentacao_estoque`: produto, tipo, quantidade, estoque anterior e posterior, motivo, CPF, pedido relacionado e data e hora.
+- Tipos de movimentação: `entrada`, `saida`, `ajuste`, `venda`, `devolucao`, `cadastro` e `cancelamento`.
+- Novo módulo `estoque` no menu. Quem já acessava produtos passou a acessar estoque.
+
+**Backend**
+- Rotas em `/estoque` (admin):
+  - `GET /resumo`
+  - `GET /produtos`
+  - `GET /movimentacoes`
+  - `POST /movimentar`
+  - `PUT /minimo/:id`
+- As vendas, devoluções e cancelamentos de pedido passam a gerar movimentações automaticamente.
+
+**Frontend**
+- Tela em `frontend/admin/estoque/`.
+
+Script opcional: `migracao_estoque.sql`.
+
+---
+
+## 3. Melhorias em módulos existentes
+
+### 3.1 Imagem de categoria
+
+Cada categoria agora pode ter uma foto, exibida na vitrine.
+
+- Nova coluna `categoria.imagem_extensao`.
+- Arquivo salvo em `imagens/imagensCategoria/<id_categoria>.<extensao>`.
+- No envio, o servidor converte a imagem para JPEG, com fundo branco para PNG transparente, no máximo 1920 px no maior lado, e sem recortar.
+- Enviar uma nova foto substitui a anterior.
+- Rotas:
+  - `POST /categoria/:id/imagem`
+  - `DELETE /categoria/:id/imagem`
+- A listagem `GET /categoria/listar` devolve o campo `imagem` com o endereço da foto, ou `null` se a categoria não tiver foto.
+- Ao iniciar, o servidor procura os arquivos da pasta e preenche `imagem_extensao` das categorias que já têm foto.
+
+### 3.2 Mais de uma imagem por produto
+
+Antes, cada produto tinha uma única imagem. Agora pode ter até 10.
+
+- Nova tabela `imagens` (`id_imagem`, `id_produto`, `extensao`, `ordem`).
+- Arquivos em `imagens/imagensProdutos/<id_produto>/<id_imagem>.<extensao>`. O nome do arquivo é o id da linha na tabela.
+- A imagem de **menor `ordem`** é a principal e aparece na vitrine.
+- No envio, cada imagem é convertida para JPEG, no máximo 1000 px no maior lado, com limite de 10 por produto.
+- Rotas:
+  - `POST /produto/:id/imagens`: envia uma ou várias imagens.
+  - `DELETE /produto/:id/imagens/:idImagem`: exclui uma imagem.
+  - `PUT /produto/:id/imagens/:idImagem/principal`: define a imagem principal.
+- A listagem de produtos devolve a lista `imagens` com `id_imagem` e `url` de cada uma.
+- A página de detalhe do produto mostra miniaturas para trocar a imagem em destaque. Se uma imagem falhar ao carregar, aparece a silhueta padrão.
+- O servidor migra as imagens do formato antigo (`imagens/<id>.jpeg`) e sincroniza os arquivos da pasta com a tabela `imagens` ao iniciar.
+
+Script opcional: `migracao_imagens.sql` (também há `migracao_imagens_cores_tamanhos.sql` e `remover_cores_tamanhos.sql`).
+
+### 3.3 Cancelamento de pedido
+
+Fluxo completo de cancelamento, com devolução ao estoque e estorno do valor.
+
+**Cancelamento pelo cliente**
+- O cliente cancela sozinho enquanto o pagamento ainda **não foi confirmado** pela loja.
+- Depois da confirmação, o cancelamento por conta própria é bloqueado, e o cliente é orientado a falar com a loja.
+- Os itens voltam ao estoque (movimentação do tipo `cancelamento`) e a loja é notificada.
+
+**Cancelamento pela loja**
+- A loja pode **solicitar** o cancelamento, informando o motivo (mínimo de 3 caracteres).
+- O cliente precisa **aceitar ou recusar**. A loja também pode retirar a solicitação.
+- Depois que o cliente aceita, a loja tem **24 horas** para fazer o estorno.
+- A loja registra que o estorno foi feito, e o cliente confirma que recebeu.
+
+**Banco de dados**
+- Novas colunas na tabela de pedidos: `cancelamento_status`, `cancelamento_origem`, `cancelamento_motivo`, `cancelamento_solicitado_em`, `cancelamento_resposta_em`, `estorno_status`, `estorno_prazo`, `estorno_realizado_em` e `estorno_confirmado_em`.
+
+**Rotas em `/pedido`**
+
+| Quem | Rota | Ação |
+|------|------|------|
+| Cliente | `POST /:id/cancelar` | Cancela o pedido antes da confirmação do pagamento |
+| Cliente | `POST /:id/responder-cancelamento` | Aceita ou recusa o pedido da loja |
+| Cliente | `POST /:id/confirmar-estorno` | Confirma que recebeu o estorno |
+| Cliente | `POST /:id/confirmar-entrega` | Confirma a entrega |
+| Loja | `POST /:id/solicitar-cancelamento` | Pede o cancelamento ao cliente |
+| Loja | `POST /:id/retirar-cancelamento` | Retira o pedido de cancelamento |
+| Loja | `PATCH /:id/estorno-realizado` | Registra que o estorno foi feito |
+
+Arquivo principal: `pedidoAcoesController.js`.
+
+---
+
+## 4. Visual: CSS reescrito
+
+Todo o CSS do projeto foi alterado para dar uma identidade visual única às duas áreas.
+
+- **Temas compartilhados:**
+  - `frontend/tema.css`: base do site.
+  - `frontend/admin/tema-crud.css`: telas de cadastro do admin.
+  - `frontend/admin/tema-loja.css`: partes do admin com visual de loja.
+- **Área do cliente:** `dashboard`, `login`, `cadastro`, `carrinho`, `conta`, `esqueciSenha` e `notificacoes`. O `dashboard.css` é o maior, com cerca de 1.800 linhas.
+- **Painel administrativo:** `menu`, `produto`, `pessoa`, `unidade_medida`, `estoque`, `promocao`, `devolucao`, `relatorios` e `notificacoes`.
+- **Aviso de cookies:** `cookies-aviso.css`.
+
+---
+
+## 5. Onde cada coisa está
+
+| Mudança | Backend | Frontend |
+|---------|---------|----------|
+| Promoções | `controllers/promocaoController.js`, `routes/promocaoRoutes.js`, `utils/promocao.js` | `admin/promocao/` |
+| Histórico | `middlewares/registrarMovimentacao.js` | (consulta pelo admin) |
+| Avaliações | `controllers/comentarioController.js`, `routes/comentarioRoutes.js` | `cliente/dashboard/` |
+| Estoque | `controllers/estoqueController.js`, `routes/estoqueRoutes.js`, `utils/estoque.js` | `admin/estoque/` |
+| Imagens (categoria e produto) | `utils/produtoMidia.js`, `controllers/categoriaController.js`, `controllers/produtoController.js` | `admin/categoria/`, `admin/produto/`, `cliente/dashboard/` |
+| Cancelamento | `controllers/pedidoAcoesController.js`, `routes/pedidoRoutes.js` | `admin/pedido/`, `cliente/dashboard/` |
+| CSS | n/a | `tema.css`, `admin/tema-*.css` e os CSS de cada tela |
+
+---
+
+## 6. Correção das imagens no banco
+
+As imagens de categoria e de produto não apareciam porque o `DW_proj_4bim.sql` registrava ids e extensões diferentes dos arquivos reais, e o campo `imagem_extensao` das categorias ficava vazio.
+
+A função `sincronizarArquivosComBanco` em `utils/produtoMidia.js` foi reescrita. Ao iniciar, ela:
+
+1. Corrige produto e extensão de cada linha da tabela `imagens`, usando os arquivos em disco como referência.
+2. Remove as linhas que apontam para arquivos inexistentes.
+3. Preenche `categoria.imagem_extensao` a partir dos arquivos da pasta `imagensCategoria`.
